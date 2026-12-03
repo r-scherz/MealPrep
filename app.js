@@ -192,10 +192,23 @@ ${AIS.map(a=>{const rs=buy.filter(r=>grp(r.a[8])===a);if(!rs.length)return'';ret
 ${home.length?`<div class="aisle"><h3>Schon zu Hause, nicht kaufen</h3><table><tbody>${home.map(r=>`<tr><td><span class="ok">✓</span> ${esc(r.a[0])}</td><td class="r">${r.sp?'vorhanden':amtOnly(r.id,r.q)+' von '+amtOnly(r.id,r.have)}</td></tr>`).join('')}</tbody></table></div>`:''}
 <div class="row" style="margin-top:18px"><button class="btn" data-a="cooked" id="cooked">Woche gekocht: Verbrauchtes vom Vorrat abziehen</button></div>
 <p class="note">Richtpreise für Hofer/Lidl/Penny, auf ganze Packungen gerundet. Angebote und Preise ändern sich, rechne mit ±10 %. Was du zu Hause hast, trägst du im Tab „Zu Hause“ ein.</p>`}
-function homev(){const z=Z(),ids=Object.keys(z);
+function homev(){const z=Z(),ids=Object.keys(z),zo=ids.slice().sort((a,b)=>z[a][0].localeCompare(z[b][0],'de')).filter(id=>!X(id).sp).map(id=>[id,z[id][0]]);if(!z[lastAdd])lastAdd='reis';
 $('home').innerHTML=`<h2 style="margin-top:0;font-size:32px">Zu Hause</h2><p class="small" style="max-width:70ch">Trag ein, was du daheim hast (Gramm, Milliliter oder Stück, 0 heißt nichts da). Beim Würfeln kommen bevorzugt Rezepte dran, die das verbrauchen, und die Einkaufsliste zieht es ab. Vorausgefüllt mit dem Vorrat vom 06.12.</p>
 <div class="row" style="margin:12px 0"><button class="btn pri" data-a="roll2">Woche mit Vorrat würfeln</button><button class="btn" data-a="hzero">Alles auf 0</button></div>
-${AIS.map(a=>{const its=ids.filter(id=>(AIS.includes(z[id][8])?z[id][8]:'Sonstiges')===a);if(!its.length)return'';return`<div class="aisle"><h3>${a}</h3><div class="hgrid">${its.map(id=>{const x=X(id),v=S.home[id]||0;return`<label class="hrow${v>0?' has':''}"><span>${esc(z[id][0])}</span>${x.sp?`<select data-c="h" data-id="${id}"><option value="0"${v?'':' selected'}>nein</option><option value="1"${v?' selected':''}>ja</option></select><span></span>`:`<input type="number" inputmode="decimal" min="0" step="${z[id][1]==='Stk'?1:50}" data-c="h" data-id="${id}" value="${v||''}" placeholder="0"><span class="small">${z[id][1]==='Stk'?'Stk':z[id][1]}</span>`}</label>`}).join('')}</div></div>`}).join('')}`}
+<div style="background:var(--card);border-radius:14px;padding:14px 16px;margin:8px 0 18px"><div class="lab" style="margin-bottom:6px">Zum Vorrat hinzufügen (wird zur vorhandenen Menge dazugezählt)</div>
+<div class="row">${sel('hadd',zo,lastAdd)}<input type="number" id="haddq" inputmode="decimal" min="0" step="any" placeholder="Menge" style="width:120px"><span class="small" id="haddu" style="min-width:28px">${unitOf(lastAdd)}</span><button class="btn pri" data-a="hadd">Hinzufügen</button></div>
+<p class="small" id="hmsg" style="margin:6px 0 0">${esc(hmsg)}</p>
+<details style="margin-top:10px;background:var(--bg)"><summary>Nicht in der Liste? Neue Zutat anlegen</summary><div class="form">
+<label>Name<input type="text" id="hnn" maxlength="40" placeholder="z. B. Mozzarella"></label>
+<label>Einheit${sel('hnu',[['g','g'],['ml','ml'],['Stk','Stk']],'g')}</label>
+<label>Menge zu Hause<input type="number" id="hnq" min="0" step="any"></label>
+<label>Regal${sel('hna',AIS.map(a=>[a,a]),'Sonstiges')}</label>
+<label>kcal pro 100 g/ml bzw. Stk (optional)<input type="number" id="hnk" min="0"></label>
+<label>Eiweiß g (optional)<input type="number" id="hnp" min="0" step="0.1"></label>
+<label>Packungsgröße (optional)<input type="number" id="hns" min="1"></label>
+<label>Packungspreis € (optional)<input type="number" id="hnpr" min="0" step="0.01"></label></div>
+<div class="row" style="margin-bottom:14px"><button class="btn pri" data-a="hnew">Anlegen und hinzufügen</button></div></details></div>
+${AIS.map(a=>{const its=ids.filter(id=>(AIS.includes(z[id][8])?z[id][8]:'Sonstiges')===a);if(!its.length)return'';return`<div class="aisle"><h3>${a}</h3><div class="hgrid">${its.map(id=>{const x=X(id),v=S.home[id]||0;return`<label class="hrow${v>0?' has':''}"><span>${esc(z[id][0])}</span>${x.sp?`<select data-c="h" data-id="${id}"><option value="0"${v?'':' selected'}>nein</option><option value="1"${v?' selected':''}>ja</option></select><span></span>`:`<input type="number" inputmode="decimal" min="0" step="${z[id][1]==='Stk'?1:50}" data-c="h" data-id="${id}" value="${v||''}" placeholder="0">${S.ownZ[id]?`<button class="btn" data-a="hdel" data-id="${id}" aria-label="Zutat entfernen" title="Eigene Zutat entfernen" style="padding:4px">×</button>`:`<span class="small">${z[id][1]==='Stk'?'Stk':z[id][1]}</span>`}`}</label>`}).join('')}</div></div>`}).join('')}`}
 function needv(){const p=S.prof,n=need(),sk=shakeN();
 $('need').innerHTML=`<div class="calc"><div><h2 style="margin-top:0;font-size:32px">Dein Bedarf</h2><div class="form">
 <label>Geschlecht${sel('nsex',[['m','Männlich'],['w','Weiblich']],p.sex)}</label>
@@ -218,7 +231,8 @@ $('ownf').innerHTML=`<div class="form"><label>Name<input type="text" id="on" max
 <label class="lab" style="display:flex;flex-direction:column;gap:5px;margin-top:12px">Schritte (eine Zeile pro Schritt). Mit {zwiebel}, {reis} usw. wird die passende Menge eingesetzt.<textarea id="ost" rows="5"></textarea></label>
 <div class="row" style="margin:12px 0 16px"><button class="btn pri" data-a="osave">Rezept speichern</button><span class="small" id="omsg"></span></div>`}
 function zf(){$('zf').innerHTML=`<div class="form"><label>Name<input type="text" id="zn" maxlength="40"></label><label>Einheit${sel('zu',[['g','g'],['ml','ml'],['Stk','Stk']],'g')}</label><label>kcal (pro 100 g/ml bzw. Stk)<input type="number" id="zk" min="0"></label><label>Eiweiß g<input type="number" id="zp" min="0" step="0.1"></label><label>Kohlenhydrate g<input type="number" id="zc" min="0" step="0.1"></label><label>Fett g<input type="number" id="zfat" min="0" step="0.1"></label><label>Packungsgröße<input type="number" id="zs" min="1"></label><label>Packungspreis €<input type="number" id="zpr" min="0" step="0.01"></label></div><div class="row" style="margin-bottom:16px"><button class="btn pri" data-a="zsave">Zutat speichern</button><span class="small" id="zmsg"></span></div>`}
-let M=null;
+let M=null,lastAdd='reis',hmsg='';
+const unitOf=id=>{const a=Z()[id];return a?(a[1]==='Stk'?'Stk':a[1]):''};
 function stepH(r,t){const m={};for(const[id,b]of r.i)m[id]=qp(id,b,M.f)*M.n;return esc(t).replace(/\{(\w+)\}/g,(_,id)=>m[id]!=null?'<b>'+esc(label(id,m[id]))+'</b>':Z()[id]?esc(short(id)):'')}
 function sheet(){const r=R(M.id);if(!r){close();return}const f=M.f,nu=nut(r.i,f),ctx=M.s!=null&&M.d!=null,z=Z();
 const alt=ctx?all().filter(x=>x.s.includes(M.s)).sort((a,b)=>a.n.localeCompare(b.n,'de')):[];
@@ -261,6 +275,9 @@ case'odelr':S.own=S.own.filter(r=>r.id!==M.id);for(const s of Object.keys(SL))S.
 case'got':{const id=t.dataset.id;if(S.got[id])delete S.got[id];else S.got[id]=1;shopv();save();break}
 case'ungot':S.got={};shopv();save();break;
 case'hzero':S.home={};homev();soft();break;
+case'hadd':{const id=$('hadd').value,q=+$('haddq').value;lastAdd=id;if(!(q>0)){hmsg='Bitte eine Menge eingeben.';homev();break}S.home[id]=Math.round(((S.home[id]||0)+q)*10)/10;hmsg='+ '+label(id,q)+' → jetzt '+label(id,S.home[id])+' zu Hause.';homev();soft();break}
+case'hnew':{const n=$('hnn').value.trim(),u=$('hnu').value,q=+$('hnq').value||0;if(!n){hmsg='Bitte einen Namen eingeben.';homev();break}const id='z'+Date.now();S.ownZ[id]=[n,u,+$('hnk').value||0,+$('hnp').value||0,0,0,+$('hns').value||(u==='Stk'?1:500),+$('hnpr').value||0,$('hna').value,u==='Stk'?{sg:n,pl:n}:{}];if(q>0)S.home[id]=q;lastAdd=id;hmsg=n+' angelegt'+(q>0?' ('+nf(q)+' '+u+' zu Hause)':'')+'. Du findest es auch bei den Zutaten für eigene Rezepte.';render();ownf();break}
+case'hdel':{e.preventDefault();const id=t.dataset.id,u=S.own.find(r=>r.i.some(x=>x[0]===id));if(u){hmsg=Z()[id][0]+' wird im Rezept „'+u.n+'“ verwendet und bleibt deshalb.';homev();break}hmsg=Z()[id][0]+' entfernt.';delete S.ownZ[id];delete S.home[id];if(lastAdd===id)lastAdd='reis';render();ownf();break}
 case'cooked':{if(!armed){armed=true;t.textContent='Sicher? Nochmal tippen zum Abziehen';setTimeout(()=>{armed=false;const b=$('cooked');if(b)b.textContent='Woche gekocht: Verbrauchtes vom Vorrat abziehen'},4000);break}armed=false;const u=used();for(const id in u)if(S.home[id]&&!X(id).sp)S.home[id]=Math.max(0,Math.round((S.home[id]-u[id])*10)/10);S.got={};render();$('cpmsg').textContent='Vorrat aktualisiert.';break}
 case'copy':{const sh=shop(),txt='Einkauf Meal Prep ('+eur(sh.sum)+')\n'+sh.rows.filter(r=>r.packs>0&&!S.got[r.id]).map(r=>'- '+r.a[0]+': '+amtOnly(r.id,r.buy)+' → '+r.packs+' Pkg.').join('\n');const m=$('cpmsg');try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Kopiert.'},()=>{m.textContent='Kopieren nicht erlaubt.'})}catch(err){m.textContent='Kopieren nicht erlaubt.'}break}
 case'oadd':readRows();F.rows.push(['zwiebel',0.5]);ownf();break;
@@ -277,6 +294,7 @@ case'wk':S.f.k=t.value;render();break;case'wz':S.f.z=+t.value;render();break;
 case'wv':S.varty=+t.value;S.locks={};regroup();render();break;
 case'shake':S.shake=t.checked;render();break;case'shakeShop':S.shakeShop=t.checked;render();break;
 case'fruit':S.fruit=t.value;render();break;case'useHome':S.useHome=t.checked;save();break;
+case'hadd':lastAdd=t.value;$('haddu').textContent=unitOf(t.value);break;
 case'h':{const id=t.dataset.id,v=Math.max(0,+t.value||0);if(v)S.home[id]=v;else delete S.home[id];t.closest('.hrow').classList.toggle('has',v>0);soft();break}
 case'rk':S.rf.k=t.value;rlist();save();break;case'rz':S.rf.z=+t.value;rlist();save();break;
 case'nsex':p.sex=t.value;soft();break;case'nage':p.age=+t.value||p.age;soft();break;case'ncm':p.cm=+t.value||p.cm;soft();break;case'nkg':p.kg=+t.value||p.kg;soft();break;
