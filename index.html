@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cf3a1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meal Prep">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+
+<title>Meal Prep Planer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, Küche statt Büro: klar, satt, zupackend
+   IDEA ein Kühlschrankregal voller Mealprep-Boxen, Mo bis Fr nebeneinander
+   PICTURE der Wochenplan selbst: Boxen je Tag, eingefärbt nach Eiweißquelle, darunter Tagesbalken gegen das Ziel
+   COLOUR weißer Grund, Paprikarot als Fläche oben, Basilikumgrün für Veggie, Safrangelb für Süßes, Blau für Fisch
+   TYPE Rubik 800 für Titel und Zahlen + Inter für Text
+   LAYOUT roter Kopf mit Tageszielen, Tabs, darunter Steuerung und das Boxenregal; am Handy ein Tag pro Zeile */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15120f);--ink:light-dark(#1d1a16,#f3efe8);--mut:light-dark(#6b645a,#aaa197);--line:light-dark(#e4ded4,#332e28);--card:light-dark(#f6f3ee,#1f1b17);--red:light-dark(#cf3a1c,#a8301a);--redi:light-dark(#cf3a1c,#ff7a57);--grn:light-dark(#2d7a4b,#5cc488);--sun:light-dark(#c98a00,#f5c344);--blu:light-dark(#1f6aa5,#6aaee4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Rubik,system-ui,sans-serif;letter-spacing:-.02em}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{padding-top:max(clamp(20px,3vw,40px),calc(env(safe-area-inset-top,0px) + 12px));background:var(--red);color:#fff;display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;padding-bottom:24px}
+.top h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0;font-weight:800}
+.top p{margin:4px 0 0;opacity:.9}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 28px}
+.kpi b{display:block;font:800 clamp(24px,3.4vw,34px)/1 Rubik,sans-serif;white-space:nowrap}
+.kpi span{font-size:13px;opacity:.9}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+.tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font:600 15px Inter,sans-serif;padding:14px 12px 11px;cursor:pointer;min-height:48px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--redi)}
+.view{max-width:1290px;margin:0 auto}
+.view[hidden]{display:none}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;margin-bottom:18px}
+.grp{display:flex;flex-direction:column;gap:6px}
+.lab{font-size:13px;color:var(--mut);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip,.btn,select,input[type=number],input[type=text],input[type=search],textarea{font:500 16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px}
+.chip{cursor:pointer;padding:8px 13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{cursor:pointer;font-weight:600}
+.btn.pri{background:var(--redi);border-color:var(--redi);color:#fff}
+:root[data-theme=dark] .btn.pri{color:#15120f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.pri{color:#15120f}}
+.btn:hover,.chip:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.day h3{margin:0 0 8px;font-size:20px}
+.cells{display:grid;gap:8px}
+.cell{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;cursor:pointer;border-radius:14px;padding:11px 12px;min-height:112px;background:color-mix(in srgb,var(--c) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 40%,var(--bg))}
+.cell:hover{border-color:var(--c)}
+.cell:focus-visible{outline:3px solid var(--sun)}
+.cell .sl{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.cell .nm{font-weight:600;line-height:1.25}
+.cell .mt{font-size:13px;margin-top:auto}
+.cell.empty{--c:var(--mut);border-style:dashed;justify-content:center;color:var(--mut)}
+.flag{font-size:13px;font-weight:600;color:var(--redi)}
+.tot{margin-top:8px;font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:100%;background:var(--grn)}
+.bar i.over{background:var(--sun)}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.rc{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--c) 12%,var(--bg));border:1px solid color-mix(in srgb,var(--c) 35%,var(--bg));display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.rc h3{margin:0;font-size:18px;line-height:1.2}
+.rc .tg{font-size:13px;color:var(--mut)}
+.rc .nu{font-size:14px;font-weight:600;margin-top:auto}
+.star{all:unset;cursor:pointer;font-size:22px;line-height:1;color:var(--mut);padding:4px;min-width:30px;text-align:center}
+.star.on{color:var(--sun)}
+.hd{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.rand{margin-bottom:18px}
+.rand .rc{padding:20px}
+.rand h3{font-size:clamp(22px,3vw,30px)}
+.ov{position:fixed;inset:0;z-index:20;background:color-mix(in srgb,#000 50%,transparent);display:flex;align-items:end;justify-content:center}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(4vw,16px) 28px}
+@media(min-width:760px){.ov{align-items:center}.sheet{border-radius:18px}}
+.sheet h2{font-size:clamp(26px,4vw,34px);line-height:1.05;margin:0}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.big div{background:var(--card);border-radius:12px;padding:10px}
+.big b{display:block;font:800 22px/1.1 Rubik,sans-serif;white-space:nowrap}
+.big span{font-size:13px;color:var(--mut)}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px}
+.step button{all:unset;cursor:pointer;width:44px;height:44px;text-align:center;font-size:20px}
+.step b{min-width:52px;text-align:center;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ol{padding-left:22px}
+details{border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-top:18px}
+summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut)}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 110px 44px;gap:8px;margin-bottom:8px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.res{background:var(--red);color:#fff;border-radius:18px;padding:22px;position:sticky;top:64px}
+.res .hero{font:800 clamp(48px,8vw,76px)/1 Rubik,sans-serif}
+.res table td{border-color:rgba(255,255,255,.3)}
+.aisle h3{margin:20px 0 4px;font-size:18px}
+.sh td{cursor:pointer}
+.sh tr.got td{color:var(--mut);text-decoration:line-through}
+.box{display:inline-block;width:20px;height:20px;border:2px solid var(--ink);border-radius:5px;vertical-align:middle;text-align:center;line-height:16px;font-size:14px}
+.got .box{background:var(--grn);border-color:var(--grn);color:#fff}
+.sum{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;margin-bottom:8px}
+.sum .hero{font:800 clamp(40px,6vw,60px)/1 Rubik,sans-serif;white-space:nowrap}
+.warn{color:var(--redi);font-weight:600}
+.small{font-size:13px;color:var(--mut)}
+.tog{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 28px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.hrow input{width:100%;text-align:right}
+.hrow.has span:first-child{font-weight:600}
+.ok{color:var(--grn);font-weight:600}
+ol.steps li{margin-bottom:8px}
+ol.steps b{white-space:nowrap}
+@media(max-width:900px){.days{grid-template-columns:1fr}.day{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px}.day h3{font-size:18px;padding-top:8px}.cells{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.tot{grid-column:2}.cell{min-height:0}.calc{grid-template-columns:1fr}.res{position:static}}
+@media(max-width:600px){.big{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:14px}.cells{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:no-preference){.cell{transition:transform .15s}.cell.pop{animation:pop .35s}@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div><h1>Meal Prep</h1><p>Sonntag kochen, Montag bis Freitag essen.</p></div>
+  <div class="kpis" id="kpis"></div>
+</header>
+<nav class="tabs" id="tabs" role="tablist">
+  <button data-a="tab" data-v="woche" role="tab">Wochenplan</button>
+  <button data-a="tab" data-v="rezepte" role="tab">Rezepte</button>
+  <button data-a="tab" data-v="einkauf" role="tab">Einkauf</button>
+  <button data-a="tab" data-v="home" role="tab">Zu Hause</button>
+  <button data-a="tab" data-v="bedarf" role="tab">Bedarf</button>
+</nav>
+<main>
+<section class="band view" id="v-woche">
+  <div class="ctl" id="wctl"></div>
+  <div class="days" id="days"></div>
+  <p class="note">Antippen für Rezept, Mengen, Tauschen und Sperren. Portionen sind automatisch auf dein Tagesziel skaliert. „Einfrieren“ heißt: hält ab Sonntag gekocht nicht bis zu diesem Tag, also einfrieren und am Vorabend auftauen.</p>
+</section>
+<section class="band view" id="v-rezepte" hidden>
+  <div class="ctl" id="rctl"></div>
+  <div class="rand" id="rand"></div>
+  <div class="grid" id="rlist"></div>
+  <details id="ownd"><summary>Eigenes Rezept anlegen</summary><div id="ownf"></div></details>
+  <details><summary>Neue Zutat anlegen</summary><div id="zf"></div></details>
+</section>
+<section class="band view" id="v-einkauf" hidden><div id="shop"></div></section>
+<section class="band view" id="v-home" hidden><div id="home"></div></section>
+<section class="band view" id="v-bedarf" hidden><div id="need"></div></section>
+</main>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script src="app.js"></script>
+<script>
+(function(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),u=1.8,r=(a,b,w,h,q,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a*u,b*u,w*u,h*u,q*u);x.fill()};x.fillStyle='#cf3a1c';x.fillRect(0,0,180,180);r(14,24,72,9,4,'#fff');r(42,18,16,7,3,'#fff');r(18,34,64,46,9,'#fff');r(24,40,23,34,5,'#2d7a4b');r(53,40,23,15,5,'#e9a90f');r(53,59,23,15,5,'#f0d9c8');const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}})();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
