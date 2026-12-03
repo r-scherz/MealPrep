@@ -137,6 +137,7 @@ ol.steps b{white-space:nowrap}
   <button data-a="tab" data-v="woche" role="tab">Wochenplan</button>
   <button data-a="tab" data-v="rezepte" role="tab">Rezepte</button>
   <button data-a="tab" data-v="einkauf" role="tab">Einkauf</button>
+  <button data-a="tab" data-v="stat" role="tab">Statistik</button>
   <button data-a="tab" data-v="home" role="tab">Zu Hause</button>
   <button data-a="tab" data-v="bedarf" role="tab">Bedarf</button>
 </nav>
@@ -154,10 +155,12 @@ ol.steps b{white-space:nowrap}
   <details><summary>Neue Zutat anlegen</summary><div id="zf"></div></details>
 </section>
 <section class="band view" id="v-einkauf" hidden><div id="shop"></div></section>
+<section class="band view" id="v-stat" hidden><div id="stat"></div></section>
 <section class="band view" id="v-home" hidden><div id="home"></div></section>
 <section class="band view" id="v-bedarf" hidden><div id="need"></div></section>
 </main>
 <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script src="data.js"></script>
 <script src="app.js"></script>
 <script>
 (function(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d'),u=1.8,r=(a,b,w,h,q,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a*u,b*u,w*u,h*u,q*u);x.fill()};x.fillStyle='#cf3a1c';x.fillRect(0,0,180,180);r(14,24,72,9,4,'#fff');r(42,18,16,7,3,'#fff');r(18,34,64,46,9,'#fff');r(24,40,23,34,5,'#2d7a4b');r(53,40,23,15,5,'#e9a90f');r(53,59,23,15,5,'#f0d9c8');const l=document.createElement('link');l.rel='apple-touch-icon';l.href=c.toDataURL('image/png');document.head.appendChild(l)}catch(e){}})();
