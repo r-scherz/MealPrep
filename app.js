@@ -1,18 +1,19 @@
 {
 const SL={fr:'Frühstück',mi:'Mittag',ab:'Abend',sn:'Snack'},SH={fr:.25,mi:.35,ab:.3,sn:.1},DAYS=['Mo','Di','Mi','Do','Fr'];
-const KU=['österreichisch','italienisch','asiatisch','indisch','mexikanisch','orientalisch','mediterran','international'];
+const KU=['österreichisch','italienisch','asiatisch','mexikanisch','orientalisch','mediterran','international'];
 const AIS=['Obst & Gemüse','Kühlregal','Fleisch & Fisch','Tiefkühl','Trockenwaren','Konserven','Brot','Öl, Saucen & Gewürze','Sonstiges'];
 const PC={fleisch:'var(--redi)',fisch:'var(--blu)',veggie:'var(--grn)'};
 const VER=3;
 const blankPlan=()=>({fr:[null,null,null,null,null],mi:[null,null,null,null,null],ab:[null,null,null,null,null],sn:[null,null,null,null,null]});
-let S={ver:VER,tab:'woche',prof:{sex:'m',age:30,cm:180,kg:75,act:1.55,goal:300,pkg:2},shake:true,shakeShop:true,fruit:'beeren',slots:{fr:false,mi:true,ab:true,sn:true},taste:{fr:'süß',mi:'salzig',ab:'salzig',sn:''},f:{p:'',k:'',z:0},varty:2,useHome:true,home:Object.assign({},HOME0),plan:blankPlan(),locks:{},fav:[],own:[],ownZ:{},got:{},rf:{s:'',t:'',p:'',k:'',z:0,q:'',fav:false},rid:null,budget:100,spent:[],extra:[],smon:''};
+let S={ver:VER,tab:'woche',prof:{sex:'m',age:30,cm:180,kg:75,act:1.55,goal:300,pkg:2},shake:true,shakeShop:true,fruit:'beeren',slots:{fr:false,mi:true,ab:true,sn:true},taste:{fr:'süß',mi:'salzig',ab:'salzig',sn:''},f:{p:'',k:'',z:0},varty:2,useHome:true,home:Object.assign({},HOME0),plan:blankPlan(),locks:{},fav:[],own:[],ownZ:{},got:{},rf:{s:'',t:'',p:'',k:'',z:0,q:'',fav:false},rid:null,budget:100,spent:[],extra:[],smon:'',price:{}};
 try{const d=JSON.parse(localStorage.getItem('mealprep-ricardo')||'null');if(d){if(d.ver===2){S=Object.assign(S,d);S.ver=VER;delete S.home.gew;for(const k of SPICE0)if(S.home[k]==null)S.home[k]=HOME0[k];S.spent=S.spent||[];for(const k in S.plan)S.plan[k]=S.plan[k].map(x=>x);}else if(d.ver!==VER){S.prof=d.prof||S.prof;S.fav=d.fav||[];S.own=d.own||[];S.ownZ=d.ownZ||{};S.slots=d.slots||S.slots;S.taste=d.taste||S.taste}else S=Object.assign(S,d)}}catch(e){}
 const save=()=>{try{localStorage.setItem('mealprep-ricardo',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>n.toLocaleString('de-AT',{minimumFractionDigits:d,maximumFractionDigits:d});
 const eur=n=>nf(n,2)+' €';
-const Z=()=>Object.assign({},Z0,S.ownZ);
+const Z=()=>{const z=Object.assign({},Z0,S.ownZ);for(const id in S.price||{})if(z[id]){z[id]=z[id].slice();z[id][7]=S.price[id]}return z};
+const basePrice=id=>(Z0[id]||S.ownZ[id]||[])[7];
 const X=id=>(Z()[id]||[])[9]||{};
 const all=()=>BASE.concat(S.own);
 const R=id=>all().find(r=>r.id===id);
@@ -94,15 +95,15 @@ const ex=(S.extra||[]),xs=ex.reduce((x,e)=>x+e.p,0);return{rows,ex,xs,food:rows.
 function shopv(){const sh=shop(),pc=Math.min(100,sh.sum/S.budget*100),buy=sh.rows.filter(r=>r.packs>0),home=sh.rows.filter(r=>r.packs===0);
 const grp=a=>(AIS.includes(a)?a:'Sonstiges');
 $('shop').innerHTML=`<div class="sum"><div><div class="hero">${eur(sh.sum)}</div><span class="small">für Mo–Fr, Budget ${eur(S.budget)}</span></div><div style="flex:1 1 220px"><div class="bar" style="height:14px"><i class="${sh.sum>S.budget?'over':''}" style="width:${pc}%"></i></div><p class="small" style="margin:6px 0 0">${sh.sum>S.budget?`<span class="warn">${eur(sh.sum-S.budget)} über Budget.</span> Tausch teure Rezepte (Lachs, Rind) gegen Linsen, Eier oder Huhn.`:`Noch ${eur(S.budget-sh.sum)} Luft.`} ${home.length?home.length+' Zutaten hast du schon zu Hause.':''}${sh.xs?' Davon Extras: '+eur(sh.xs)+'.':''}</p></div></div>
-<div class="row" style="margin:10px 0"><label class="tog"><input type="checkbox" data-c="shakeShop" ${S.shakeShop?'checked':''}> Shake-Zutaten mitrechnen</label><button class="btn" data-a="copy">Liste kopieren</button><button class="btn" data-a="ungot">Häkchen zurücksetzen</button><button class="btn pri" data-a="tostat">Als Ausgabe eintragen</button><span class="small" id="cpmsg"></span></div>
+<div class="row" style="margin:10px 0"><label class="tog"><input type="checkbox" data-c="shakeShop" ${S.shakeShop?'checked':''}> Shake-Zutaten mitrechnen</label><button class="btn" data-a="copy">Liste kopieren</button><button class="btn" data-a="ungot">Häkchen zurücksetzen</button><button class="btn pri" data-a="tostat">Als Ausgabe eintragen</button>${Object.keys(S.price||{}).length?'<button class="btn" data-a="preset">Preise zurücksetzen</button>':''}<span class="small" id="cpmsg"></span></div>
 ${sh.rows.length?'':'<p>Noch nichts geplant. Würfle zuerst eine Woche.</p>'}
-${AIS.map(a=>{const rs=buy.filter(r=>grp(r.a[8])===a);if(!rs.length)return'';return`<div class="aisle"><h3>${a}</h3><table class="sh"><tbody>${rs.map(r=>`<tr class="${S.got[r.id]?'got':''}" data-a="got" data-id="${esc(r.id)}"><td style="width:32px"><span class="box">${S.got[r.id]?'✓':''}</span></td><td>${esc(r.a[0])}${r.have>0?`<br><span class="small">${amtOnly(r.id,r.have)} da, ${amtOnly(r.id,r.buy)} fehlen</span>`:''}</td><td class="r">${amtOnly(r.id,r.q)}</td><td class="r small">${r.packs} × ${r.a[1]==='Stk'?amtOnly(r.id,r.a[6]):nf(r.a[6])+' '+r.a[1]}</td><td class="r">${eur(r.price)}</td></tr>`).join('')}</tbody></table></div>`}).join('')}
+${AIS.map(a=>{const rs=buy.filter(r=>grp(r.a[8])===a);if(!rs.length)return'';return`<div class="aisle"><h3>${a}</h3><table class="sh"><tbody>${rs.map(r=>`<tr class="${S.got[r.id]?'got':''}" data-a="got" data-id="${esc(r.id)}"><td style="width:32px"><span class="box">${S.got[r.id]?'✓':''}</span></td><td>${esc(r.a[0])}${r.have>0?`<br><span class="small">${amtOnly(r.id,r.have)} da, ${amtOnly(r.id,r.buy)} fehlen</span>`:''}</td><td class="r">${amtOnly(r.id,r.q)}</td><td class="r small">${r.packs} × ${r.a[1]==='Stk'?amtOnly(r.id,r.a[6]):nf(r.a[6])+' '+r.a[1]}<br>à <input type="number" class="pin" data-c="pp" data-id="${esc(r.id)}" inputmode="decimal" min="0" step="0.01" value="${r.a[7].toFixed(2)}" aria-label="Preis pro Packung" style="width:78px;min-height:36px;padding:4px 6px;text-align:right;font-size:15px${S.price[r.id]!=null?';border-color:var(--sun)':''}"> €</td><td class="r">${eur(r.price)}</td></tr>`).join('')}</tbody></table></div>`}).join('')}
 <div class="aisle"><h3>Extras (nicht aus dem Wochenplan)</h3>
 <div class="row" style="margin:6px 0 8px"><input type="text" id="xn" maxlength="40" placeholder="z. B. Klopapier, Kaffee" style="flex:1 1 180px" aria-label="Was"><input type="text" id="xq" maxlength="15" placeholder="Menge (optional)" style="width:140px" aria-label="Menge"><input type="number" id="xp" inputmode="decimal" min="0" step="0.01" placeholder="Preis €" style="width:110px" aria-label="Preis in Euro"><button class="btn pri" data-a="xadd">Hinzufügen</button></div><p class="small" id="xmsg" style="margin:0 0 6px"></p>
 ${sh.ex.length?`<table class="sh"><tbody>${sh.ex.map((e,i)=>`<tr class="${e.g?'got':''}" data-a="xgot" data-i="${i}"><td style="width:32px"><span class="box">${e.g?'✓':''}</span></td><td>${esc(e.n)}</td><td class="r">${esc(e.q||'')}</td><td class="r">${eur(e.p)}</td><td style="width:52px"><button class="btn" data-a="xdel" data-i="${i}" aria-label="Extra entfernen" style="padding:4px 10px">×</button></td></tr>`).join('')}</tbody></table>`:'<p class="small">Noch keine Extras. Alles, was du zusätzlich kaufst, hier mit Preis eintragen, dann stimmt die Summe.</p>'}</div>
 ${home.length?`<div class="aisle"><h3>Schon zu Hause, nicht kaufen</h3><table><tbody>${home.map(r=>`<tr><td><span class="ok">✓</span> ${esc(r.a[0])}</td><td class="r">${r.sp?'vorhanden':amtOnly(r.id,r.q)+' von '+amtOnly(r.id,r.have)}</td></tr>`).join('')}</tbody></table></div>`:''}
 <div class="row" style="margin-top:18px"><button class="btn" data-a="cooked" id="cooked">Woche gekocht: Verbrauchtes vom Vorrat abziehen</button></div>
-<p class="note">Richtpreise für Hofer/Lidl/Penny, auf ganze Packungen gerundet. Angebote und Preise ändern sich, rechne mit ±10 %. Was du zu Hause hast, trägst du im Tab „Zu Hause“ ein.</p>`}
+<p class="note">Richtpreise für Hofer/Lidl/Penny, auf ganze Packungen gerundet. Ist etwas billiger oder teurer, tipp auf den Preis pro Packung und ändere ihn. Geänderte Preise sind gelb umrandet und bleiben gespeichert. Was du zu Hause hast, trägst du im Tab „Zu Hause“ ein.</p>`}
 function statv(){const sh=shop(),cur=today().slice(0,7),mk=S.smon||cur,sp=S.spent||[],ms=monSum(mk),pk=prevKey(mk),ps=monSum(pk),mb=S.budget*52/12;
 const ents=sp.map((e,i)=>[e,i]).filter(([e])=>e.d.slice(0,7)===mk).sort((a,b)=>b[0].d.localeCompare(a[0].d));
 const xsum=ents.reduce((x,[e])=>x+(e.x||0),0);
@@ -181,7 +182,7 @@ function emptyPick(s,d){const c=all().filter(r=>r.s.includes(s));if(c.length){se
 let armed=false;
 function render(pop){tabs();kpis();wctl();week(pop);rctl();rlist();shopv();statv();homev();needv();save()}
 function soft(){kpis();week();rlist();shopv();statv();needv();save()}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,g=t.dataset.g;
+document.addEventListener('click',e=>{if(e.target.closest('input,select,textarea'))return;const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,g=t.dataset.g;
 switch(a){
 case'tab':S.tab=v;tabs();save();window.scrollTo(0,0);break;
 case'slot':S.slots[v]=!S.slots[v];if(S.slots[v]&&!S.plan[v].some(Boolean))rollSlot(v);render();break;
@@ -204,6 +205,7 @@ case'mlock':{const key=lk(M.s,M.d);if(S.locks[key])delete S.locks[key];else S.lo
 case'plan':{const s=t.dataset.s;S.slots[s]=true;for(let d=0;d<5;d++)S.plan[s][d]=M.id;for(const g0 of groups())S.locks[s+g0[0]]=true;close();S.tab='woche';render(true);break}
 case'odelr':S.own=S.own.filter(r=>r.id!==M.id);for(const s of Object.keys(SL))S.plan[s]=S.plan[s].map(x=>x===M.id?null:x);close();render();break;
 case'got':{const id=t.dataset.id;if(S.got[id])delete S.got[id];else S.got[id]=1;shopv();save();break}
+case'preset':S.price={};save();kpis();shopv();statv();break;
 case'ungot':S.got={};for(const x of S.extra||[])x.g=false;shopv();save();break;
 case'spadd':{const a=Math.round((+$('spa').value||0)*100)/100,d=$('spd').value||today();if(!(a>0)){$('spmsg').textContent='Bitte einen Betrag eingeben.';break}const xs=shop().xs,clr=!!($('spx')&&$('spx').checked);S.spent=S.spent||[];S.spent.push({d,a,n:$('spn').value.trim(),x:Math.round(Math.min(xs,a)*100)/100});if(clr)S.extra=[];S.smon=d.slice(0,7);save();kpis();shopv();statv();$('spmsg').textContent=eur(a)+' eingetragen'+(clr?', Extras von der Liste genommen.':'.');break}
 case'spdel':{S.spent.splice(+t.dataset.i,1);save();kpis();statv();break}
@@ -234,12 +236,14 @@ case'fruit':S.fruit=t.value;render();break;case'useHome':S.useHome=t.checked;sav
 case'hadd':lastAdd=t.value;$('haddu').textContent=unitOf(t.value);break;
 case'h':{const id=t.dataset.id,v=Math.max(0,+t.value||0);if(v)S.home[id]=v;else delete S.home[id];t.closest('.hrow').classList.toggle('has',v>0);soft();break}
 case'smon':S.smon=t.value;statv();save();break;
+case'pp':{const id=t.dataset.id,v=Math.round((+t.value||0)*100)/100;S.price=S.price||{};if(v>0&&Math.abs(v-basePrice(id))>0.001)S.price[id]=v;else delete S.price[id];save();kpis();shopv();statv();break}
 case'rk':S.rf.k=t.value;rlist();save();break;case'rz':S.rf.z=+t.value;rlist();save();break;
 case'nsex':p.sex=t.value;soft();break;case'nage':p.age=+t.value||p.age;soft();break;case'ncm':p.cm=+t.value||p.cm;soft();break;case'nkg':p.kg=+t.value||p.kg;soft();break;
 case'nact':p.act=+t.value;soft();break;case'ngoal':p.goal=+t.value;soft();break;case'npkg':p.pkg=+t.value;soft();break;
 case'mswap':if(M){setGroup(M.s,M.d,t.value);S.locks[lk(M.s,M.d)]=true;M.id=t.value;M.f=fac(R(t.value),M.s);soft();sheet()}break}});
 document.addEventListener('input',e=>{if(e.target.dataset.c==='rq'){S.rf.q=e.target.value;rlist();save()}});
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
-if(!Object.values(S.plan).some(a=>a.some(Boolean)))rollAll();
+{let miss=false;for(const s of Object.keys(SL))S.plan[s]=S.plan[s].map(id=>id&&!R(id)?(miss=true,null):id);
+if(!Object.values(S.plan).some(a=>a.some(Boolean)))rollAll();else if(miss){const used=new Set(Object.values(S.plan).flat().filter(Boolean)),left=Object.assign({},S.home);for(const s of active())for(const g of groups())if(!S.plan[s][g[0]]){const id=pick(s,used,left);for(const d of g)S.plan[s][d]=id;if(id)used.add(id)}}}
 render();ownf();zf();
 }
