@@ -11,7 +11,7 @@ const save=()=>{try{localStorage.setItem('mealprep-ricardo',JSON.stringify(S))}c
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(n,d=0)=>n.toLocaleString('de-AT',{minimumFractionDigits:d,maximumFractionDigits:d});
-const eur=n=>nf(n,2)+' €';
+const eur=n=>nf(n,2)+' €';
 const Z=()=>{const z=Object.assign({},Z0,S.ownZ);for(const id in S.price||{})if(z[id]){z[id]=z[id].slice();z[id][7]=S.price[id]}return z};
 const basePrice=id=>(Z0[id]||S.ownZ[id]||[])[7];
 const X=id=>(Z()[id]||[])[9]||{};
@@ -59,7 +59,7 @@ const prevKey=k=>{let y=+k.slice(0,4),m=+k.slice(5,7)-1;if(m<1){m=12;y--}return 
 const kuO=()=>[['','Alle Küchen']].concat(KU.map(k=>[k,k[0].toUpperCase()+k.slice(1)]));
 
 function kpis(){const n=need(),sh=shop();$('kpis').innerHTML=`<div class="kpi"><b>${nf(n.T)} kcal</b><span>Tagesziel</span></div><div class="kpi"><b>${n.P} g</b><span>Eiweiß pro Tag</span></div><div class="kpi"><b>${eur(sh.sum)}</b><span>Einkauf diese Woche</span></div><div class="kpi"><b>${eur(monSum(today().slice(0,7)))}</b><span>ausgegeben im ${MON[new Date().getMonth()]}</span></div>`}
-function tabs(){for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===S.tab);for(const v of['woche','rezepte','einkauf','stat','home','bedarf'])$('v-'+v).hidden=S.tab!==v}
+function tabs(){for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===S.tab);for(const v of['woche','kochplan','rezepte','einkauf','stat','home','bedarf'])$('v-'+v).hidden=S.tab!==v}
 function wctl(){
 $('wctl').innerHTML=`<div class="grp"><span class="lab">Mahlzeiten</span><div class="chips">${Object.keys(SL).map(s=>chip('slot','',s,SL[s],!!S.slots[s])).join('')}</div></div>
 <div class="grp"><span class="lab">Eiweißquelle</span><div class="chips">${[['','Alle'],['fleisch','Fleisch'],['fisch','Fisch'],['veggie','Veggie']].map(o=>chip('wf','p',o[0],o[1],S.f.p===o[0])).join('')}</div></div>
@@ -163,6 +163,66 @@ $('ownf').innerHTML=`<div class="form"><label>Name<input type="text" id="on" max
 <label class="lab" style="display:flex;flex-direction:column;gap:5px;margin-top:12px">Schritte (eine Zeile pro Schritt). Mit {zwiebel}, {reis} usw. wird die passende Menge eingesetzt.<textarea id="ost" rows="5"></textarea></label>
 <div class="row" style="margin:12px 0 16px"><button class="btn pri" data-a="osave">Rezept speichern</button><span class="small" id="omsg"></span></div>`}
 function zf(){$('zf').innerHTML=`<div class="form"><label>Name<input type="text" id="zn" maxlength="40"></label><label>Einheit${sel('zu',[['g','g'],['ml','ml'],['Stk','Stk']],'g')}</label><label>kcal (pro 100 g/ml bzw. Stk)<input type="number" id="zk" min="0"></label><label>Eiweiß g<input type="number" id="zp" min="0" step="0.1"></label><label>Kohlenhydrate g<input type="number" id="zc" min="0" step="0.1"></label><label>Fett g<input type="number" id="zfat" min="0" step="0.1"></label><label>Packungsgröße<input type="number" id="zs" min="1"></label><label>Packungspreis €<input type="number" id="zpr" min="0" step="0.01"></label></div><div class="row" style="margin-bottom:16px"><button class="btn pri" data-a="zsave">Zutat speichern</button><span class="small" id="zmsg"></span></div>`}
+{const nb=document.querySelector('#tabs [data-v=rezepte]');if(nb&&!document.querySelector('#tabs [data-v=kochplan]'))nb.insertAdjacentHTML('beforebegin','<button data-a="tab" data-v="kochplan" role="tab">Kochplan</button>');const vr=$('v-rezepte');if(vr&&!$('v-kochplan'))vr.insertAdjacentHTML('beforebegin','<section class="band view" id="v-kochplan" hidden><div id="kplan"></div></section>')}
+/* ===== Gesamt-Kochplan: alle Gerichte der Woche in einem Ablauf ===== */
+const PREPW=/(schneiden|würfeln|hacken|reiben|schälen|halbieren|vierteln|entkernen|putzen|abwiegen|trocken tupfen|abspülen)/i;
+const HEATW=/(brat|koch|Pfanne|Topf|Ofen|Blech|erhitz|köchel|röst|gar(en|t)|dünst|anbrat|aufkoch|schmor|back|Mikrowelle|verrühr|vermisch|mischen|lassen|füllen|Boxen)/i;
+const AUFW=t=>t===AUF||/^Aufwärmen/.test(t)||/\b(600|800)\s*W\b/.test(t);
+const COOKW=/(brat|koch|Ofen|back|köchel|erhitz|gar(en|t)|dünst|schmor|röst)/i;
+const ovT=D=>{for(const t of D.r.st){const m=t.match(/(\d{3})\s*°C\s*(Umluft|Ober-\/Unterhitze)?/);if(m)return m[1]+' °C'+(m[2]?' '+m[2]:'')}return''};
+const OVENW=/(Backofen|Ofen|Blech|vorheizen)/;
+const cpS=()=>{S.cp=S.cp||{on:true,ex:{}};S.cp.ex=S.cp.ex||{};return S.cp};
+function cpDishes(){const m={};for(const s of active())for(const g of groups()){const id=S.plan[s][g[0]],r=R(id);if(!r)continue;const f=fac(r,s),n=g.length;
+if(!m[id])m[id]={r,n:0,q:{},w:[]};const D=m[id];D.n+=n;D.w.push(SL[s]+' '+g.map(d=>DAYS[d]).join(', '));for(const[z,b]of r.i)D.q[z]=(D.q[z]||0)+qp(z,b,f)*n}
+return Object.values(m)}
+const stepD=(D,t)=>esc(t).replace(/\{(\w+)\}/g,(_,id)=>D.q[id]!=null?'<b>'+esc(label(id,D.q[id]))+'</b>':Z()[id]?esc(short(id)):'');
+const isOven=D=>D.r.st.some(t=>OVENW.test(t));
+const passive=t=>{const m=t.match(/(\d+)\s*(?:–\d+\s*)?Min\.?[^.]*?(köcheln|schmoren|backen|im Ofen|garen|ziehen)/i)||t.match(/(köcheln|schmoren|backen)[^.]*?(\d+)\s*Min/i);if(!m)return 0;const n=+(m[1].match(/\d/)?m[1]:m[2]);return n>=15?n:0};
+function kochplan(){const cp=cpS(),all=cpDishes(),z=Z(),el=$('kplan');if(!el)return;
+const head=`<div class="ctl"><label class="tog"><input type="checkbox" data-c="cpon" ${cp.on?'checked':''}> Gesamt-Kochplan verwenden (alle ausgewählten Gerichte in einem Ablauf)</label></div>`;
+if(!cp.on){el.innerHTML=head+'<p class="small">Aus. Du kochst jedes Rezept einzeln: im Wochenplan antippen.</p>';return}
+if(!all.length){el.innerHTML=head+'<p class="small">Im Wochenplan ist noch nichts geplant.</p>';return}
+const sel=all.filter(D=>!cp.ex[D.r.id]),out=all.filter(D=>cp.ex[D.r.id]);
+let h=head+`<h3>Welche Gerichte kochst du zusammen?</h3><div class="chips" style="margin-bottom:6px">${all.map(D=>`<button class="chip" data-a="cpx" data-id="${esc(D.r.id)}" aria-pressed="${!cp.ex[D.r.id]}">${esc(D.r.n)} · ${D.n} Port.</button>`).join('')}</div><p class="small">Antippen zum Ab- oder Zuwählen.${out.length?' Abgewählte kochst du einzeln: '+esc(out.map(D=>D.r.n).join(', '))+'.':''}</p>`;
+if(!sel.length){el.innerHTML=h+'<p class="small">Kein Gericht ausgewählt.</p>';return}
+const sumZ=sel.reduce((x,D)=>x+D.r.z,0),mx=Math.max(...sel.map(D=>D.r.z)),est=Math.round((mx+0.45*(sumZ-mx))/5)*5;
+h+=`<div class="big" style="margin:14px 0"><div><b>${sel.length}</b><span>Gerichte</span></div><div><b>${sel.reduce((x,D)=>x+D.n,0)}</b><span>Portionen</span></div><div><b>ca. ${est} min</b><span>statt ${sumZ} min einzeln (grob)</span></div></div>`;
+/* 1 Gemeinsame Zutaten */
+const use={};for(const D of sel)for(const id in D.q){const a=z[id];if(!a||X(id).sp||a[8]==='Öl, Saucen & Gewürze')continue;(use[id]=use[id]||[]).push(D)}
+const shared=Object.keys(use).filter(id=>use[id].length>1).sort((a,b)=>z[a][0].localeCompare(z[b][0],'de'));
+h+=`<h3>1. Zutaten in Summe</h3>`;
+h+=shared.length?`<p class="small">Diese Zutaten kommen in mehreren Gerichten vor: einmal abwiegen bzw. schneiden, dann aufteilen.</p><table><tbody>${shared.map(id=>{const t=use[id].reduce((x,D)=>x+D.q[id],0);return`<tr><td><b>${esc(z[id][0].replace(/\s*\(.*\)/,''))}</b> gesamt ${esc(amtOnly(id,t))}</td><td class="small">${use[id].map(D=>esc(D.r.n)+': '+esc(amtOnly(id,D.q[id]))).join(' · ')}</td></tr>`}).join('')}</tbody></table>`:'<p class="small">Keine Zutat kommt in mehr als einem Gericht vor.</p>';
+/* 2 Vorbereitung */
+const prep=[];for(const D of sel)D.r.st.forEach((t,i)=>{if(t===REIS||t===NUD||AUFW(t)||t.includes(COOL))return;if(PREPW.test(t)&&!HEATW.test(t)&&!/\bHält\b/.test(t))prep.push([D,i,t])});
+h+=`<h3>2. Vorbereiten (alles schneiden, bevor der Herd angeht)</h3>`;
+h+=prep.length?`<ol class="steps">${prep.map(([D,i,t])=>`<li><span class="small">${esc(D.r.n)}:</span> ${stepD(D,t)}</li>`).join('')}<li>Geschnittenes pro Gericht in eigene Schüsseln, rohes Fleisch bis zum Braten in den Kühlschrank.</li></ol>`:'<p class="small">Nichts vorzuschneiden.</p>';
+/* 3 Beilagen */
+const sides=[['reis',REIS,2.5,'Reis'],['nudeln',NUD,2.2,'Nudeln']].map(([id,c,k,n])=>{const ds=sel.filter(D=>D.r.st.includes(c)&&D.q[id]);return{id,c,k,n,ds,t:ds.reduce((x,D)=>x+D.q[id],0)}}).filter(x=>x.ds.length);
+const cold=sel.filter(D=>!isOven(D)&&!D.r.st.some(t=>!AUFW(t)&&t!==REIS&&t!==NUD&&COOKW.test(t))),ovens=sel.filter(isOven).sort((a,b)=>(parseInt(ovT(a))||0)-(parseInt(ovT(b))||0)),stove=sel.filter(D=>!isOven(D)&&!cold.includes(D)).sort((a,b)=>b.r.z-a.r.z),order=[];
+const units=[...new Set(ovens.map(ovT))].map(tp=>ovens.filter(D=>ovT(D)===tp));
+for(let i=0;i<Math.max(units.length,stove.length);i++){if(units[i])order.push(...units[i]);if(stove[i])order.push(stove[i])}order.push(...cold);
+h+=`<h3>3. Kochen – in dieser Reihenfolge</h3><ol class="steps">`;
+if(ovens.length)h+=`<li><b>Backofen</b> zuerst: ${ovens.map(D=>esc(D.r.n)+(ovT(D)?' ('+esc(ovT(D))+')':'')).join(', danach ')}. Ofengerichte garen allein, in der Zeit kochst du am Herd.${ovens.length>1?' '+[...new Set(ovens.map(ovT))].map(tp=>{const g=ovens.filter(D=>ovT(D)===tp);return (tp||'laut Rezept')+': '+g.map(D=>esc(D.r.n)).join(' + ')+(g.length>1?' gleichzeitig auf zwei Schienen':'')}).join(', danach ')+'.':''}</li>`;
+const rice=sides.find(x=>x.id==='reis');
+if(rice)h+=`<li><b>Reis für alle in einem Durchgang: ${esc(amtOnly('reis',rice.t))}</b>${rice.ds.length>1?' ('+rice.ds.map(D=>esc(D.r.n)+' '+esc(amtOnly('reis',D.q.reis))).join(' + ')+')':''}. Im Reiskocher: waschen, Wasser bis zur Markierung für die Bechermenge, einschalten, nach dem Klick 10 Min. warmhalten. Ohne Reiskocher: ${esc(REIS.replace('{reis}','Reis'))} Gleich jetzt starten, er wartet warm.</li>`;
+h+='</ol>';
+const pasta=sides.find(x=>x.id==='nudeln'),pastaH=pasta?`<h4 style="margin:16px 0 4px">Nudeln für alle in einem Topf: ${esc(amtOnly('nudeln',pasta.t))}</h4><ol class="steps"><li>Erst kochen, wenn die Saucen fast fertig sind. ${esc(NUD.replace('{nudeln}',amtOnly('nudeln',pasta.t)+' Nudeln'))}</li>${pasta.ds.length>1?`<li>Aufteilen (gekocht wiegen sie ca. das ${nf(pasta.k,1)}-fache): ${pasta.ds.map(D=>esc(D.r.n)+' ca. <b>'+esc(nf(rg(D.q.nudeln*pasta.k)))+' g</b> gekocht').join(' · ')}. Nudelwasser für jede Sauce etwas aufheben.</li>`:''}</ol>`:'';
+order.forEach((D,k)=>{const st=D.r.st.filter((t,i)=>!(t===REIS||t===NUD||AUFW(t)||t.includes(COOL))&&!prep.some(p=>p[0]===D&&p[1]===i));
+const pv=Math.max(0,...D.r.st.map(passive)),nx=order[k+1];
+const oi0=ovens.indexOf(D);h+=`<h4 style="margin:16px 0 4px">${String.fromCharCode(65+k)}. ${esc(D.r.n)} <span class="small">· ${D.n} Portionen${isOven(D)?' · Ofen':''}</span></h4>${oi0>0&&ovT(ovens[oi0-1])===ovT(D)?`<p class="small"><b>Gleiche Temperatur:</b> gleichzeitig mit ${esc(ovens[oi0-1].r.n)} auf die zweite Schiene, der Ofen ist schon heiß. Vorheizen fällt weg.</p>`:''}${st.length?`<ol class="steps">${st.map(t=>`<li>${stepD(D,t)}</li>`).join('')}</ol>`:'<p class="small">Nur noch zusammenstellen.</p>'}`;
+const pi=order.indexOf(D),po=isOven(D)?order.slice(pi+1).find(x=>!isOven(x)):nx;
+if(isOven(D)){const oi=ovens.indexOf(D);const no=ovens[oi+1];if(no&&ovT(no)!==ovT(D)){const u=ovens.filter(x=>ovT(x)===ovT(D));h+=`<p class="small"><b>Danach:</b> Sobald ${u.length>1?'alles bei '+esc(ovT(D))+' ('+u.map(x=>esc(x.r.n)).join(', ')+') aus dem Ofen ist':esc(D.r.n)+' fertig ist'}, Ofen auf ${esc(ovT(no))} umstellen für ${esc(no.r.n)}.</p>`}}
+if(po&&!cold.includes(po)&&(pv||isOven(D))&&!(nx&&isOven(nx)&&isOven(D)&&ovT(nx)===ovT(D)))h+=`<p class="small"><b>Parallel:</b> Während ${esc(D.r.n)} ${isOven(D)?'im Ofen ist':'köchelt ('+pv+' Min.)'}, mit ${esc(po.r.n)} anfangen.</p>`;
+if(k===order.length-cold.length-1){h+=pastaH;if(cold.length)h+='<p class="small"><b>Zum Schluss, ohne Herd:</b></p>'}});
+if(order.length===cold.length)h+=pastaH;
+
+if(rice&&rice.ds.length>1)h+=`<p class="small"><b>Reis aufteilen</b> (gekocht ca. das ${nf(rice.k,1)}-fache): ${rice.ds.map(D=>esc(D.r.n)+' ca. <b>'+esc(nf(rg(D.q.reis*rice.k)))+' g</b>').join(' · ')}.</p>`;
+/* 4 Portionieren */
+const port=sel.map(D=>{const t=D.r.st.find(x=>x.includes(COOL));return t?[D,t.replace(COOL,'').trim()]:null}).filter(Boolean);
+const auf={};for(const D of sel)for(const t of D.r.st)if(AUFW(t))(auf[t]=auf[t]||[]).push(D.r.n);
+h+=`<h3>4. Portionieren und abkühlen</h3><ol class="steps">${port.map(([D,t])=>`<li><span class="small">${esc(D.r.n)}:</span> ${stepD(D,t)}</li>`).join('')}<li>${esc(COOL)}</li></ol>`;
+h+=`<h3>Aufwärmen in der Arbeit</h3><ul>${Object.entries(auf).map(([t,ns])=>`<li><span class="small">${esc(ns.join(', '))}:</span> ${esc(t.replace(/^Aufwärmen[^:]*:\s*/,''))}</li>`).join('')}</ul>`;
+el.innerHTML=h}
 let M=null,lastAdd='reis',hmsg='';
 const unitOf=id=>{const a=Z()[id];return a?(a[1]==='Stk'?'Stk':a[1]):''};
 function stepH(r,t){const m={};for(const[id,b]of r.i)m[id]=qp(id,b,M.f)*M.n;return esc(t).replace(/\{(\w+)\}/g,(_,id)=>m[id]!=null?'<b>'+esc(label(id,m[id]))+'</b>':Z()[id]?esc(short(id)):'')}
@@ -180,11 +240,11 @@ function openR(id,s,d){const r=R(id);if(!r)return;const sl=s!=null?s:(r.s.find(x
 function close(){$('ov').hidden=true;M=null}
 function emptyPick(s,d){const c=all().filter(r=>r.s.includes(s));if(c.length){setGroup(s,d,c[0].id);soft();openR(c[0].id,s,d)}}
 let armed=false;
-function render(pop){tabs();kpis();wctl();week(pop);rctl();rlist();shopv();statv();homev();needv();save()}
-function soft(){kpis();week();rlist();shopv();statv();needv();save()}
+function render(pop){tabs();kpis();wctl();week(pop);kochplan();rctl();rlist();shopv();statv();homev();needv();save()}
+function soft(){kpis();week();kochplan();rlist();shopv();statv();needv();save()}
 document.addEventListener('click',e=>{if(e.target.closest('input,select,textarea'))return;const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,g=t.dataset.g;
 switch(a){
-case'tab':S.tab=v;tabs();save();window.scrollTo(0,0);break;
+case'tab':S.tab=v;tabs();if(v==='kochplan')kochplan();save();window.scrollTo(0,0);break;
 case'slot':S.slots[v]=!S.slots[v];if(S.slots[v]&&!S.plan[v].some(Boolean))rollSlot(v);render();break;
 case'wf':S.f[g]=v;render();break;
 case'wt':S.taste[g]=v;render();break;
@@ -198,6 +258,7 @@ case'rand':{const m=rmatch();if(!m.length){S.rid=null;$('rand').innerHTML='<p cl
 case'fav':{const id=t.dataset.id,i=S.fav.indexOf(id);if(i<0)S.fav.push(id);else S.fav.splice(i,1);rlist();save();if(M)sheet()}break;
 case'open':openR(t.dataset.id);break;
 case'close':close();break;
+case'cpx':{const cp=cpS(),id=t.dataset.id;if(cp.ex[id])delete cp.ex[id];else cp.ex[id]=1;kochplan();save();break}
 case'mf':M.f=Math.min(3,Math.max(.25,M.f+ +v));sheet();break;
 case'mn':M.n=Math.min(14,Math.max(1,M.n+ +v));sheet();break;
 case'mroll':{delete S.locks[lk(M.s,M.d)];rollSlot(M.s,M.d);const id=S.plan[M.s][M.d];soft();if(id){M.id=id;M.f=fac(R(id),M.s);sheet()}else close();break}
@@ -229,6 +290,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M)close();const t=e
 function readRows(){F.rows=F.rows.map((r,i)=>{const s=$('oi-'+i),q=$('oq-'+i);return[s?s.value:r[0],q?+q.value:r[1]]})}
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;if(!c)return;const p=S.prof;
 switch(c){
+case'cpon':cpS().on=t.checked;kochplan();save();break;
 case'wk':S.f.k=t.value;render();break;case'wz':S.f.z=+t.value;render();break;
 case'wv':S.varty=+t.value;S.locks={};regroup();render();break;
 case'shake':S.shake=t.checked;render();break;case'shakeShop':S.shakeShop=t.checked;render();break;
