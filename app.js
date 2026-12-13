@@ -72,7 +72,7 @@ $('wctl').innerHTML=`<div class="grp"><span class="lab">Mahlzeiten</span><div cl
 <div class="grp" style="flex-basis:100%"><span class="lab">Geschmack je Mahlzeit</span><div class="row">${active().map(s=>`<span class="small" style="min-width:68px">${SL[s]}</span><div class="chips" style="margin-right:12px">${[['','egal'],['süß','süß'],['salzig','salzig']].map(o=>chip('wt',s,o[0],o[1],S.taste[s]===o[0])).join('')}</div>`).join('')}</div></div>
 <label class="tog"><input type="checkbox" data-c="shake" ${S.shake?'checked':''}> Shake jeden Tag (${nf(shakeN().kcal)} kcal, ${nf(shakeN().p)} g Eiweiß) mit ${sel('fruit',[['beeren','TK-Beeren'],['banane','Banane']],S.fruit)}</label>
 <label class="tog"><input type="checkbox" data-c="useHome" ${S.useHome?'checked':''}> Vorrat zuerst verbrauchen</label>
-<div class="row"><button class="btn pri" data-a="roll">Woche würfeln</button><button class="btn" data-a="clear">Leeren</button></div>`}
+<div class="row"><button class="btn pri" data-a="roll">Woche würfeln</button><button class="btn" data-a="clear">Leeren</button><button class="btn pri" data-a="ckopen">Fertig gekocht</button></div>${ckBanner()}`}
 function week(pop){const n=need(),sk=S.shake?shakeN():{kcal:0,p:0};
 $('days').innerHTML=DAYS.map((dn,d)=>{let k=sk.kcal,p=sk.p;const cells=active().map(s=>{const r=R(S.plan[s][d]);if(!r)return`<button class="cell empty" data-a="cell" data-s="${s}" data-d="${d}"><span class="sl">${SL[s]}</span><span>Kein Rezept passt. Antippen zum Auswählen.</span></button>`;const f=fac(r,s),nu=nut(r.i,f);k+=nu.kcal;p+=nu.p;const fr=d+1>r.h;
 return`<button class="cell${pop?' pop':''}" style="--c:${r.t==='süß'?'var(--sun)':PC[r.p]}" data-a="cell" data-s="${s}" data-d="${d}"><span class="sl"><span>${SL[s]}</span><span>${S.locks[lk(s,d)]?'gesperrt':''}</span></span><span class="nm">${esc(r.n)}</span><span class="mt">×${nf(f,2)} · ${nf(nu.kcal)} kcal · ${nf(nu.p)} g E</span>${fr?'<span class="flag">Einfrieren</span>':''}</button>`}).join('');
@@ -89,9 +89,9 @@ const rmatch=()=>{const f=S.rf,q=f.q.trim().toLowerCase(),z=Z();return all().fil
 const homeHit=r=>{const z=Z();return r.i.filter(([id])=>(S.home[id]||0)>0&&z[id]&&z[id][8]!=='Öl, Saucen & Gewürze').map(([id])=>short(id))};
 const card=r=>{const nu=nut(r.i),h=homeHit(r);return`<div class="rc" style="--c:${r.t==='süß'?'var(--sun)':PC[r.p]}" data-a="open" data-id="${esc(r.id)}" tabindex="0"><div class="hd"><h3>${esc(r.n)}</h3><button class="star${S.fav.includes(r.id)?' on':''}" data-a="fav" data-id="${esc(r.id)}" aria-label="Favorit">★</button></div><div class="tg">${esc(tags(r))}${r.own?' · eigenes':''}</div>${h.length?`<div class="small"><span class="ok">Zu Hause:</span> ${esc(h.join(', '))}</div>`:''}<div class="nu">${nf(nu.kcal)} kcal · ${nf(nu.p)} g Eiweiß <span class="small">pro Basisportion</span></div></div>`};
 function rlist(){const m=rmatch();$('rlist').innerHTML=m.length?m.map(card).join(''):'<p class="small">Kein Rezept passt zu diesen Filtern. Lockere einen Filter.</p>';const r=R(S.rid);$('rand').innerHTML=r?`<div class="lab" style="margin-bottom:6px">Zufallsrezept</div>`+card(r):''}
-function used(){const tot={};const add=(id,q)=>{tot[id]=(tot[id]||0)+q};
+function used(shk){const tot={};const add=(id,q)=>{tot[id]=(tot[id]||0)+q};
 for(const s of active())for(let d=0;d<5;d++){const r=R(S.plan[s][d]);if(!r)continue;const f=fac(r,s);for(const[id,b]of r.i)add(id,qp(id,b,f))}
-if(S.shake&&S.shakeShop)for(const[id,b]of shakeI())add(id,b*5);return tot}
+if(shk===undefined?S.shake&&S.shakeShop:shk)for(const[id,b]of shakeI())add(id,b*5);return tot}
 function shop(){const z=Z(),tot=used();
 const rows=Object.keys(tot).filter(id=>z[id]).map(id=>{const a=z[id],q=a[1]==='Stk'?Math.ceil(tot[id]-0.15):tot[id],have=S.home[id]||0,sp=X(id).sp,buy=sp?0:Math.max(0,q-have),packs=buy>0.01*a[6]?Math.ceil(buy/a[6]-0.02):0;return{id,a,q,have,buy,packs,price:packs*a[7],sp}});
 const ex=(S.extra||[]),xs=ex.reduce((x,e)=>x+e.p,0);return{rows,ex,xs,food:rows.reduce((x,r)=>x+r.price,0),sum:rows.reduce((x,r)=>x+r.price,0)+xs}}
@@ -105,7 +105,7 @@ ${AIS.map(a=>{const rs=buy.filter(r=>grp(r.a[8])===a);if(!rs.length)return'';ret
 <div class="row" style="margin:6px 0 8px"><input type="text" id="xn" maxlength="40" placeholder="z. B. Klopapier, Kaffee" style="flex:1 1 180px" aria-label="Was"><input type="text" id="xq" maxlength="15" placeholder="Menge (optional)" style="width:140px" aria-label="Menge"><input type="number" id="xp" inputmode="decimal" min="0" step="0.01" placeholder="Preis €" style="width:110px" aria-label="Preis in Euro"><button class="btn pri" data-a="xadd">Hinzufügen</button></div><p class="small" id="xmsg" style="margin:0 0 6px"></p>
 ${sh.ex.length?`<table class="sh"><tbody>${sh.ex.map((e,i)=>`<tr class="${e.g?'got':''}" data-a="xgot" data-i="${i}"><td style="width:32px"><span class="box">${e.g?'✓':''}</span></td><td>${esc(e.n)}</td><td class="r">${esc(e.q||'')}</td><td class="r">${eur(e.p)}</td><td style="width:52px"><button class="btn" data-a="xdel" data-i="${i}" aria-label="Extra entfernen" style="padding:4px 10px">×</button></td></tr>`).join('')}</tbody></table>`:'<p class="small">Noch keine Extras. Alles, was du zusätzlich kaufst, hier mit Preis eintragen, dann stimmt die Summe.</p>'}</div>
 ${home.length?`<div class="aisle"><h3>Schon zu Hause, nicht kaufen</h3><table><tbody>${home.map(r=>`<tr><td><span class="ok">✓</span> ${esc(r.a[0])}</td><td class="r">${r.sp?'vorhanden':amtS(r.id,r.q)+' von '+amtS(r.id,r.have)}</td></tr>`).join('')}</tbody></table></div>`:''}
-<div class="row" style="margin-top:18px"><button class="btn" data-a="cooked" id="cooked">Woche gekocht: Verbrauchtes vom Vorrat abziehen</button></div>
+<div class="row" style="margin-top:18px"><button class="btn pri" data-a="ckopen">Fertig gekocht: Vorrat aktualisieren</button></div>${ckBanner()}
 <p class="note">Richtpreise für Hofer/Lidl/Penny, auf ganze Packungen gerundet. Ist etwas billiger oder teurer, tipp auf den Preis pro Packung und ändere ihn. Geänderte Preise sind gelb umrandet und bleiben gespeichert. Was du zu Hause hast, trägst du im Tab „Zu Hause“ ein.</p>`}
 function statv(){const sh=shop(),cur=today().slice(0,7),mk=S.smon||cur,sp=S.spent||[],ms=monSum(mk),pk=prevKey(mk),ps=monSum(pk),mb=S.budget*52/12;
 const ents=sp.map((e,i)=>[e,i]).filter(([e])=>e.d.slice(0,7)===mk).sort((a,b)=>b[0].d.localeCompare(a[0].d));
@@ -129,7 +129,7 @@ ${byS.length?`<h3>Wo eingekauft (${monName(mk)})</h3>${byS.map(([n,v])=>`<div st
 <h3>Einkäufe im ${monName(mk)}</h3>${ents.length?`<table><tbody>${ents.map(([e,i])=>`<tr><td>${esc(e.d.slice(8,10)+'.'+e.d.slice(5,7)+'.')}</td><td>${esc(e.n||'Einkauf')}${e.x?`<br><span class="small">davon Extras ${eur(e.x)}</span>`:''}</td><td class="r">${eur(e.a)}</td><td style="width:52px"><button class="btn" data-a="spdel" data-i="${i}" aria-label="Eintrag löschen" style="padding:4px 10px">×</button></td></tr>`).join('')}</tbody></table>`:'<p class="small">Noch keine Einkäufe in diesem Monat.</p>'}`}
 function homev(){const z=Z(),ids=Object.keys(z),zo=ids.slice().sort((a,b)=>z[a][0].localeCompare(z[b][0],'de')).filter(id=>!X(id).sp).map(id=>[id,z[id][0]]);if(!z[lastAdd])lastAdd='reis';
 $('home').innerHTML=`<h2 style="margin-top:0;font-size:32px">Zu Hause</h2><p class="small" style="max-width:70ch">Trag ein, was du daheim hast (Gramm, Milliliter oder Stück, 0 heißt nichts da). Beim Würfeln kommen bevorzugt Rezepte dran, die das verbrauchen, und die Einkaufsliste zieht es ab. Vorausgefüllt mit dem Vorrat vom 06.12.</p>
-<div class="row" style="margin:12px 0"><button class="btn pri" data-a="roll2">Woche mit Vorrat würfeln</button><button class="btn" data-a="hzero">Alles auf 0</button></div>
+<div class="row" style="margin:12px 0"><button class="btn pri" data-a="roll2">Woche mit Vorrat würfeln</button><button class="btn pri" data-a="ckopen">Fertig gekocht</button><button class="btn" data-a="hzero">Alles auf 0</button></div>${ckBanner()}
 <div style="background:var(--card);border-radius:14px;padding:14px 16px;margin:8px 0 18px"><div class="lab" style="margin-bottom:6px">Zum Vorrat hinzufügen (wird zur vorhandenen Menge dazugezählt)</div>
 <div class="row">${sel('hadd',zo,lastAdd)}<input type="number" id="haddq" inputmode="decimal" min="0" step="any" placeholder="Menge" style="width:120px"><span class="small" id="haddu" style="min-width:28px">${unitOf(lastAdd)}</span><button class="btn pri" data-a="hadd">Hinzufügen</button></div>
 <p class="small" id="hmsg" style="margin:6px 0 0">${esc(hmsg)}</p>
@@ -242,9 +242,26 @@ const port=sel.map(D=>{const t=D.r.st.find(x=>x.includes(COOL));return t?[D,t.re
 h+=ph(pn,'Portionieren und abkühlen')+`<ol class="kp">${port.map(([D,t])=>li(D.r.id+':port',stepD(D,t),D.r.n)).join('')}${li('cool',esc(COOL))}</ol>`;
 const auf={};for(const D of sel)for(const t of D.r.st)if(AUFW(t))(auf[t]=auf[t]||[]).push(D.r.n);
 h+=`<details class="kpsum"><summary><b>Aufwärmen in der Arbeit</b></summary><ul>${Object.entries(auf).map(([t,ns])=>`<li><span class="small">${esc(ns.join(', '))}:</span> ${esc(t.replace(/^Aufwärmen[^:]*:\s*/,''))}</li>`).join('')}</ul></details>`;
-h+=`<div class="row" style="margin-top:14px"><button class="btn" data-a="cpr">Häkchen zurücksetzen</button><span class="small">Tipp: Erledigte Schritte antippen, dann werden sie durchgestrichen.</span></div>`;
+h+=`<div class="row" style="margin-top:14px"><button class="btn pri" data-a="ckopen">Fertig gekocht: Vorrat buchen</button><button class="btn" data-a="cpr">Häkchen zurücksetzen</button><span class="small">Tipp: Erledigte Schritte antippen, dann werden sie durchgestrichen.</span></div>`;
 el.innerHTML=h}
 let M=null,lastAdd='reis',hmsg='';
+/* ===== Fertig gekocht: Vorrat buchen ===== */
+let CK={buy:true,shake:true};
+const planSig=()=>JSON.stringify(S.plan);
+const ckFm=(id,q)=>q>0.001?(X(id).gs?amtPc(id,q):amtOnly(id,q).replace(/ \(≈.*\)$/,'')):'–';
+function ckBanner(){if(!S.undo)return'';const d=new Date(S.undo.d);return`<div class="kpd" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center"><span class="small"><span class="ok">✓</span> Vorrat gebucht: ${esc(S.undo.w)}, ${esc(d.toLocaleDateString('de-AT'))} ${esc(d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}))}</span><button class="btn" data-a="ckundo">Rückgängig</button></div>`}
+function ckRows(){const z=Z(),sh=shop(),u=used(!!(S.shake&&CK.shake)),buy={};if(CK.buy)for(const r of sh.rows)if(r.packs)buy[r.id]=r.packs*r.a[6];
+const ids=[...new Set(Object.keys(u).concat(Object.keys(buy)))].filter(id=>z[id]&&!X(id).sp);
+return ids.map(id=>{const stk=z[id][1]==='Stk',c0=u[id]||0,c=stk?(c0>0?Math.max(1,Math.ceil(c0-0.15)):0):c0,have=S.home[id]||0,b=buy[id]||0,raw=have+b-c;return{id,have,b,c,after:Math.max(0,Math.round(raw*10)/10),miss:raw<-0.01}}).sort((x,y)=>AIS.indexOf(z[x.id][8])-AIS.indexOf(z[y.id][8])||z[x.id][0].localeCompare(z[y.id][0],'de'))}
+function cookv(){const z=Z(),rows=ckRows(),dup=S.cookSig&&S.cookSig===planSig(),nm=rows.filter(r=>r.miss).length;
+$('sheet').innerHTML=`<div class="hd"><h2>Fertig gekocht?</h2><button class="btn" data-a="close">Abbrechen</button></div>
+<p class="small" style="margin:6px 0 10px">So wird dein Vorrat gebucht: Was du laut Einkaufsliste gekauft hast, kommt dazu (ganze Packungen), was die Rezepte im Wochenplan verbrauchen, geht weg. Übrig bleibt der echte Stand zu Hause. Danach kannst du alles rückgängig machen.</p>
+${dup?`<p class="warn" style="margin:0 0 10px">Diesen Wochenplan hast du am ${esc(S.cookAt||'')} schon gebucht. Nochmal buchen zieht alles doppelt ab.</p>`:''}
+<label class="tog"><input type="checkbox" data-c="ckbuy" ${CK.buy?'checked':''}> Eingekauftes aus der Einkaufsliste zum Vorrat dazurechnen</label>
+${S.shake?`<label class="tog"><input type="checkbox" data-c="ckshake" ${CK.shake?'checked':''}> Shake-Zutaten für Mo–Fr gleich mit abziehen</label>`:''}
+<table style="margin-top:8px;font-size:14px"><thead><tr><th>Zutat</th><th class="r">vorher</th><th class="r">+ gekauft</th><th class="r">− gekocht</th><th class="r">danach</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(z[r.id][0])}${r.miss?'<br><span class="small warn">mehr verbraucht als da war</span>':''}</td><td class="r small">${ckFm(r.id,r.have)}</td><td class="r small">${r.b?'+ '+ckFm(r.id,r.b):'–'}</td><td class="r small">${r.c?'− '+ckFm(r.id,r.c):'–'}</td><td class="r"><b>${ckFm(r.id,r.after)}</b></td></tr>`).join('')}</tbody></table>
+${nm?`<p class="small">Bei ${nm} Zutaten reicht der Vorrat rechnerisch nicht. Die werden auf 0 gesetzt. Hast du mehr gekauft als auf der Liste, trag den Rest danach unter „Zu Hause“ nach.</p>`:''}
+<div class="row" style="margin-top:14px"><button class="btn pri" data-a="ckok">Bestätigen und Vorrat buchen</button><button class="btn" data-a="close">Abbrechen</button></div>`}
 const unitOf=id=>{const a=Z()[id];return a?(a[1]==='Stk'?'Stk':a[1]):''};
 function stepH(r,t){const m={};for(const[id,b]of r.i)m[id]=qp(id,b,M.f)*M.n;return fill(t,m)}
 function sheet(){const r=R(M.id);if(!r){close();return}const f=M.f,nu=nut(r.i,f),ctx=M.s!=null&&M.d!=null,z=Z();
@@ -256,7 +273,7 @@ $('sheet').innerHTML=`<div class="hd"><h2>${esc(r.n)}</h2><div class="row"><butt
 <h3>Zutaten für ${M.n} ${M.n===1?'Portion':'Portionen'}</h3><table><tbody>${r.i.map(([id,b])=>z[id]?`<tr><td>${esc(z[id][0])}${(S.home[id]||0)>0&&!X(id).sp?' <span class="ok">· zu Hause</span>':''}</td><td class="r">${amtOnly(id,qp(id,b,f)*M.n)}</td></tr>`:'').join('')}</tbody></table>
 <h3>Zubereitung</h3><ol class="steps">${r.st.map(s=>`<li>${stepH(r,s)}</li>`).join('')}</ol>
 ${ctx?`<div class="row" style="margin:16px 0"><button class="btn pri" data-a="mroll">Neu würfeln</button><button class="btn" data-a="mlock">${S.locks[lk(M.s,M.d)]?'Entsperren':'Sperren'}</button><label class="grp" style="flex:1 1 220px"><span class="lab">Oder gezielt tauschen</span>${sel('mswap',alt.map(x=>[x.id,x.n]),r.id)}</label></div>`:''}
-<div class="row">${r.s.map(s=>`<button class="btn" data-a="plan" data-s="${s}">Für ${SL[s]} Mo–Fr einplanen</button>`).join('')}${r.own?'<button class="btn" data-a="odelr">Eigenes Rezept löschen</button>':''}</div>`}
+<div class="row">${r.s.map(s=>`<button class="btn" data-a="plan" data-s="${s}">Für ${SL[s]} Mo–Fr einplanen</button>`).join('')}<button class="btn" data-a="ckone">Gekocht: ${M.n} ${M.n===1?'Portion':'Portionen'} vom Vorrat abziehen</button>${r.own?'<button class="btn" data-a="odelr">Eigenes Rezept löschen</button>':''}</div>`}
 function openR(id,s,d){const r=R(id);if(!r)return;const sl=s!=null?s:(r.s.find(x=>S.slots[x])||r.s[0]);M={id,s,d,f:fac(r,sl),n:d!=null?gOf(d).length:5};sheet();$('ov').hidden=false}
 function close(){$('ov').hidden=true;M=null}
 function emptyPick(s,d){const c=all().filter(r=>r.s.includes(s));if(c.length){setGroup(s,d,c[0].id);soft();openR(c[0].id,s,d)}}
@@ -301,7 +318,10 @@ case'hzero':S.home={};homev();soft();break;
 case'hadd':{const id=$('hadd').value,q=+$('haddq').value;lastAdd=id;if(!(q>0)){hmsg='Bitte eine Menge eingeben.';homev();break}S.home[id]=Math.round(((S.home[id]||0)+q)*10)/10;hmsg='+ '+(X(id).gs?amtPc(id,q):label(id,q))+' → jetzt '+(X(id).gs?amtPc(id,S.home[id]):label(id,S.home[id]))+' zu Hause.';homev();soft();break}
 case'hnew':{const n=$('hnn').value.trim(),u=$('hnu').value,q=+$('hnq').value||0;if(!n){hmsg='Bitte einen Namen eingeben.';homev();break}const id='z'+Date.now();S.ownZ[id]=[n,u,+$('hnk').value||0,+$('hnp').value||0,0,0,+$('hns').value||(u==='Stk'?1:500),+$('hnpr').value||0,$('hna').value,u==='Stk'?{sg:n,pl:n}:{}];if(q>0)S.home[id]=q;lastAdd=id;hmsg=n+' angelegt'+(q>0?' ('+nf(q)+' '+u+' zu Hause)':'')+'. Du findest es auch bei den Zutaten für eigene Rezepte.';render();ownf();break}
 case'hdel':{e.preventDefault();const id=t.dataset.id,u=S.own.find(r=>r.i.some(x=>x[0]===id));if(u){hmsg=Z()[id][0]+' wird im Rezept „'+u.n+'“ verwendet und bleibt deshalb.';homev();break}hmsg=Z()[id][0]+' entfernt.';delete S.ownZ[id];delete S.home[id];if(lastAdd===id)lastAdd='reis';render();ownf();break}
-case'cooked':{if(!armed){armed=true;t.textContent='Sicher? Nochmal tippen zum Abziehen';setTimeout(()=>{armed=false;const b=$('cooked');if(b)b.textContent='Woche gekocht: Verbrauchtes vom Vorrat abziehen'},4000);break}armed=false;const u=used();for(const id in u)if(S.home[id]&&!X(id).sp)S.home[id]=Math.max(0,Math.round((S.home[id]-u[id])*10)/10);S.got={};render();$('cpmsg').textContent='Vorrat aktualisiert.';break}
+case'ckopen':M=null;cookv();$('ov').hidden=false;break;
+case'ckok':{const rows=ckRows();S.undo={home:JSON.parse(JSON.stringify(S.home)),d:Date.now(),w:'Wochenplan'};for(const r of rows){if(r.after>0)S.home[r.id]=r.after;else delete S.home[r.id]}S.cookSig=planSig();S.cookAt=new Date().toLocaleDateString('de-AT');S.got={};close();render();break}
+case'ckone':{const r=R(M.id);if(!r)break;S.undo={home:JSON.parse(JSON.stringify(S.home)),d:Date.now(),w:r.n+' ('+M.n+' Port.)'};const z=Z();for(const[id,b]of r.i){if(!z[id]||X(id).sp||!S.home[id])continue;let c=qp(id,b,M.f)*M.n;if(z[id][1]==='Stk')c=Math.max(1,Math.ceil(c-0.15));const v=Math.round(Math.max(0,S.home[id]-c)*10)/10;if(v>0)S.home[id]=v;else delete S.home[id]}close();render();break}
+case'ckundo':{if(!S.undo)break;S.home=S.undo.home;if(S.undo.w==='Wochenplan')S.cookSig=null;delete S.undo;render();break}
 case'copy':{const sh=shop(),txt='Einkauf Meal Prep ('+eur(sh.sum)+')\n'+sh.rows.filter(r=>r.packs>0&&!S.got[r.id]).map(r=>'- '+r.a[0]+': '+amtS(r.id,r.buy)+' → '+r.packs+' Pkg.').concat((S.extra||[]).filter(e=>!e.g).map(e=>'- '+e.n+(e.q?' ('+e.q+')':'')+': '+eur(e.p))).join('\n');const m=$('cpmsg');try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Kopiert.'},()=>{m.textContent='Kopieren nicht erlaubt.'})}catch(err){m.textContent='Kopieren nicht erlaubt.'}break}
 case'oadd':readRows();F.rows.push(['zwiebel',0.5]);ownf();break;
 case'odel':readRows();F.rows.splice(+t.dataset.i,1);ownf();break;
@@ -314,6 +334,7 @@ function readRows(){F.rows=F.rows.map((r,i)=>{const s=$('oi-'+i),q=$('oq-'+i);re
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c;if(!c)return;const p=S.prof;
 switch(c){
 case'cpon':cpS().on=t.checked;kochplan();save();break;
+case'ckbuy':CK.buy=t.checked;cookv();break;case'ckshake':CK.shake=t.checked;cookv();break;
 case'wk':S.f.k=t.value;render();break;case'wz':S.f.z=+t.value;render();break;
 case'wv':S.varty=+t.value;S.locks={};regroup();render();break;
 case'shake':S.shake=t.checked;render();break;case'shakeShop':S.shakeShop=t.checked;render();break;
