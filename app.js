@@ -4,9 +4,10 @@ const AIS=['Obst & Gemüse','Kühlregal','Fleisch & Fisch','Tiefkühl','Trockenw
 const PC={fleisch:'var(--redi)',fisch:'var(--blu)',veggie:'var(--grn)'};
 const VER=3;
 const blankPlan=()=>({fr:[null,null,null,null,null],mi:[null,null,null,null,null],ab:[null,null,null,null,null],sn:[null,null,null,null,null]});
-let S={ver:VER,tab:'woche',prof:{sex:'m',age:30,cm:180,kg:75,act:1.55,goal:300,pkg:2},shake:true,shakeShop:true,fruit:'beeren',slots:{fr:false,mi:true,ab:true,sn:true},taste:{fr:'süß',mi:'salzig',ab:'salzig',sn:''},pf:{fr:'',mi:'',ab:'',sn:''},f:{p:'',k:'',z:0},varty:2,useHome:true,home:Object.assign({},HOME0),plan:blankPlan(),locks:{},fav:[],own:[],ownZ:{},got:{},rf:{s:'',t:'',p:'',k:'',z:0,q:'',fav:false},rid:null,budget:100,spent:[],extra:[],smon:'',price:{}};
+let S={ver:VER,tab:'woche',prof:{sex:'m',age:30,cm:180,kg:75,act:1.55,goal:300,pkg:2},shake:true,shakeShop:true,fruit:'beeren',slots:{fr:false,mi:true,ab:true,sn:true},taste:{fr:'süß',mi:'salzig',ab:'salzig',sn:''},pf:{fr:'',mi:'',ab:'',sn:''},use:[],f:{p:'',k:'',z:0},varty:2,useHome:true,home:Object.assign({},HOME0),plan:blankPlan(),locks:{},fav:[],own:[],ownZ:{},got:{},rf:{s:'',t:'',p:'',k:'',z:0,q:'',fav:false},rid:null,budget:100,spent:[],extra:[],smon:'',price:{}};
 try{const d=JSON.parse(localStorage.getItem('mealprep-ricardo')||'null');if(d){if(d.ver===2){S=Object.assign(S,d);S.ver=VER;delete S.home.gew;for(const k of SPICE0)if(S.home[k]==null)S.home[k]=HOME0[k];S.spent=S.spent||[];for(const k in S.plan)S.plan[k]=S.plan[k].map(x=>x);}else if(d.ver!==VER){S.prof=d.prof||S.prof;S.fav=d.fav||[];S.own=d.own||[];S.ownZ=d.ownZ||{};S.slots=d.slots||S.slots;S.taste=d.taste||S.taste}else S=Object.assign(S,d)}}catch(e){}
-{const p0=S.f.p||'';S.pf=Object.assign({fr:p0,mi:p0,ab:p0,sn:p0},S.pf||{});S.f.p=''}
+{const p0=S.f.p||'';S.pf=Object.assign({fr:p0,mi:p0,ab:p0,sn:p0},S.pf||{});S.f.p='';S.use=Array.isArray(S.use)?S.use:[]}
+let useNeed=null;
 const save=()=>{try{localStorage.setItem('mealprep-ricardo',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -45,11 +46,12 @@ const fits=(r,s)=>r.s.includes(s)&&(!S.taste[s]||r.t===S.taste[s])&&(!S.pf[s]||r
 /* wie viel vom Rezept (für 5 Portionen) aus dem Vorrat kommt */
 const cover=(r,s,left)=>{let have=0,tot=0;const f=fac(r,s);for(const[id,b]of r.i){if(Z()[id]&&Z()[id][8]==='Öl, Saucen & Gewürze')continue;const nd=qp(id,b,f)*5,k=Z()[id][1]==='Stk'?nd*60:nd;tot+=k;have+=Math.min(left[id]||0,nd)/nd*k}return tot?have/tot:0};
 const pick=(s,ex,left)=>{const c=all().filter(r=>fits(r,s));if(!c.length)return null;const fr=c.filter(r=>!ex.has(r.id));const pool=fr.length?fr:c;
-const w=pool.map(r=>(S.fav.includes(r.id)?1.6:1)*(S.useHome?1+5*cover(r,s,left)**1.5:1));let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){t-=w[i];if(t<=0)return pool[i].id}return pool[pool.length-1].id};
+const w=pool.map(r=>{const un=useNeed?r.i.filter(([z])=>useNeed.has(z)).length:0,uh=r.i.filter(([z])=>S.use.includes(z)).length;return(S.fav.includes(r.id)?1.6:1)*(S.useHome?1+5*cover(r,s,left)**1.5:1)*(un?1+60*un:uh?(useNeed?2:10):1)});let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){t-=w[i];if(t<=0)return pool[i].id}return pool[pool.length-1].id};
 const useLeft=(left,id,s,n)=>{const r=R(id);if(!r)return;const f=fac(r,s);for(const[z,b]of r.i)if(left[z])left[z]=Math.max(0,left[z]-qp(z,b,f)*n)};
 const rollSlot=(s,only,left)=>{left=left||Object.assign({},S.home);const used=new Set();for(const t of Object.keys(SL))for(const id of S.plan[t])if(id&&t!==s)used.add(id);
-for(const g of groups()){if(S.locks[s+g[0]]||(only!=null&&!g.includes(only))){const id=S.plan[s][g[0]];if(id){used.add(id);useLeft(left,id,s,g.length)}continue}const id=pick(s,used,left);for(const d of g)S.plan[s][d]=id;if(id){used.add(id);useLeft(left,id,s,g.length)}}};
-const rollAll=()=>{const left=Object.assign({},S.home);if(S.shake)for(const[z,b]of shWeek())if(left[z])left[z]=Math.max(0,left[z]-b);for(const s of['mi','ab','fr','sn'].filter(x=>S.slots[x]))rollSlot(s,null,left)};
+for(const g of groups()){if(S.locks[s+g[0]]||(only!=null&&!g.includes(only))){const id=S.plan[s][g[0]];if(id){used.add(id);useLeft(left,id,s,g.length)}continue}const id=pick(s,used,left);for(const d of g)S.plan[s][d]=id;if(id){used.add(id);useLeft(left,id,s,g.length);if(useNeed)for(const[z]of R(id).i)useNeed.delete(z)}}};
+const rollAll=()=>{useNeed=new Set(S.use);try{rollAll0()}finally{useNeed=null}};
+const rollAll0=()=>{const left=Object.assign({},S.home);if(S.shake)for(const[z,b]of shWeek())if(left[z])left[z]=Math.max(0,left[z]-b);for(const s of['mi','ab','fr','sn'].filter(x=>S.slots[x]))rollSlot(s,null,left)};
 const setGroup=(s,d,id)=>{for(const x of gOf(d))S.plan[s][x]=id};
 const regroup=()=>{for(const s of Object.keys(SL))for(const g of groups()){const id=S.plan[s][g[0]];for(const d of g)S.plan[s][d]=id}};
 const tags=r=>r.s.map(s=>SL[s]).join(', ')+' · '+r.k[0].toUpperCase()+r.k.slice(1)+' · '+r.z+' min';
@@ -70,8 +72,19 @@ $('wctl').innerHTML=`<div class="grp"><span class="lab">Mahlzeiten</span><div cl
 <div class="grp"><span class="lab">Kochzeit</span>${sel('wz',[[0,'Egal'],[20,'bis 20 min'],[30,'bis 30 min'],[45,'bis 45 min']],S.f.z)}</div>
 <div class="grp"><span class="lab">Abwechslung</span>${sel('wv',[[1,'1 Rezept pro Mahlzeit'],[2,'2 Rezepte (Mo–Mi, Do–Fr)'],[5,'Jeden Tag anders']],S.varty)}</div>
 <div class="grp" style="flex-basis:100%"><span class="lab">Geschmack und Eiweißquelle je Mahlzeit</span><div class="pfg">${active().map(s=>`<span class="pfn">${SL[s]}</span><div class="chips">${[['','egal'],['süß','süß'],['salzig','salzig']].map(o=>chip('wt',s,o[0],o[1],S.taste[s]===o[0])).join('')}</div><div class="chips">${[['','alle'],['fleisch','Fleisch'],['fisch','Fisch'],['veggie','Veggie']].map(o=>chip('wp',s,o[0],o[1],(S.pf[s]||'')===o[0])).join('')}</div>`).join('')}</div></div>
+${useBox()}
 <label class="tog"><input type="checkbox" data-c="useHome" ${S.useHome?'checked':''}> Vorrat zuerst verbrauchen</label>
 <div class="row"><button class="btn pri" data-a="roll">Woche würfeln</button><button class="btn" data-a="clear">Leeren</button><button class="btn pri" data-a="ckopen">Fertig gekocht</button></div>${ckBanner()}`}
+function useBox(){const z=Z(),inR=new Set(all().flatMap(r=>r.i.map(x=>x[0]))),ok=id=>z[id]&&!X(id).sp&&z[id][8]!=='Öl, Saucen & Gewürze'&&inR.has(id);
+const opts=[...new Set(Object.keys(S.home).filter(id=>S.home[id]>0&&ok(id)).concat(S.use.filter(id=>z[id])))].sort((a,b)=>short(a).localeCompare(short(b),'de'));
+const rest=Object.keys(z).filter(id=>ok(id)&&!opts.includes(id)).sort((a,b)=>short(a).localeCompare(short(b),'de'));
+let st='';if(S.use.length){const u=used(!!S.shake);st='<ul class="usest">'+S.use.filter(id=>z[id]).map(id=>{const rs=[...new Set(active().flatMap(s=>S.plan[s].filter(Boolean)).filter(rid=>R(rid)&&R(rid).i.some(x=>x[0]===id)))].map(rid=>R(rid).n);const fit=active().some(s=>all().some(r=>fits(r,s)&&r.i.some(x=>x[0]===id)));
+const h=S.home[id]||0,amt=u[id]?' · Plan braucht '+amtS(id,u[id])+(h?' von '+amtS(id,h)+' zu Hause':''):'';
+return rs.length?`<li><span class="ok">✓</span> <b>${esc(short(id))}</b>: ${esc(rs.join(', '))}<span class="small">${esc(amt)}</span></li>`:`<li><span class="warn">✗</span> <b>${esc(short(id))}</b>: ${fit?'noch in keinem Rezept im Plan. „Woche würfeln“ drücken.':'kein Rezept mit dieser Zutat passt zu deinen Filtern (Geschmack, Eiweißquelle, Küche, Kochzeit).'}</li>`}).join('')+'</ul>'}
+return`<details class="usebox" data-t="use"${S.useOpen?' open':''}><summary>Muss weg: Zutaten gezielt verbrauchen${S.use.length?' <span class="small">('+S.use.length+' gewählt)</span>':''}</summary>
+<p class="small" style="margin-top:0">Antippen, was bald schlecht wird oder weg soll. Beim Würfeln kommen dann gezielt Rezepte mit diesen Zutaten in den Plan. Oben stehen die Sachen, die du laut „Zu Hause“ daheim hast.</p>
+${opts.length?`<div class="chips">${opts.map(id=>chip('use','',id,short(id),S.use.includes(id))).join('')}</div>`:''}
+<div class="row" style="margin:8px 0">${sel('useadd',[['','Andere Zutat wählen …']].concat(rest.map(id=>[id,short(id)])),'')}${S.use.length?'<button class="btn" data-a="useclr">Auswahl leeren</button><button class="btn pri" data-a="roll">Jetzt würfeln</button>':''}</div>${st}</details>`}
 function week(pop){const n=need();
 $('days').innerHTML=DAYS.map((dn,d)=>{const sk=S.shake?shakeN(d):{kcal:0,p:0};let k=sk.kcal,p=sk.p;const cells=active().map(s=>{const r=R(S.plan[s][d]);if(!r)return`<button class="cell empty" data-a="cell" data-s="${s}" data-d="${d}"><span class="sl">${SL[s]}</span><span>Kein Rezept passt. Antippen zum Auswählen.</span></button>`;const f=fac(r,s),nu=nut(r.i,f);k+=nu.kcal;p+=nu.p;const fr=d+1>r.h,fz=fr&&FRESH(r);
 return`<button class="cell${pop?' pop':''}" style="--c:${r.t==='süß'?'var(--sun)':PC[r.p]}" data-a="cell" data-s="${s}" data-d="${d}"><span class="sl"><span>${SL[s]}</span><span>${S.locks[lk(s,d)]?'gesperrt':''}</span></span><span class="nm">${esc(r.n)}</span><span class="mt">×${nf(f,2)} · ${nf(nu.kcal)} kcal · ${nf(nu.p)} g E</span>${fr?`<span class="flag">${fz?'Frisch machen':'Einfrieren'}</span>`:''}</button>`}).join('')+shCell(d,pop);
@@ -145,7 +158,7 @@ $('home').innerHTML=`<h2 style="margin-top:0;font-size:32px">Zu Hause</h2><p cla
 <div class="row" style="margin-bottom:14px"><button class="btn pri" data-a="hnew">Anlegen und hinzufügen</button></div></details></div>
 ${AIS.map(a=>{const its=ids.filter(id=>(AIS.includes(z[id][8])?z[id][8]:'Sonstiges')===a);if(!its.length)return'';return`<div class="aisle"><h3>${a}</h3><div class="hgrid">${its.map(id=>{const x=X(id),v=S.home[id]||0;return`<label class="hrow${v>0?' has':''}" data-q="${esc((z[id][0]+' '+id+' '+(x.lb||'')).toLowerCase())}"><span>${esc(z[id][0])}</span>${x.sp?`<select data-c="h" data-id="${id}"><option value="0"${v?'':' selected'}>nein</option><option value="1"${v?' selected':''}>ja</option></select><span></span>`:`<input type="number" inputmode="decimal" min="0" step="${z[id][1]==='Stk'?1:50}" data-c="h" data-id="${id}" value="${v||''}" placeholder="0">${S.ownZ[id]?`<button class="btn" data-a="hdel" data-id="${id}" aria-label="Zutat entfernen" title="Eigene Zutat entfernen" style="padding:4px">×</button>`:`<span class="small">${z[id][1]==='Stk'?'Stk':z[id][1]}</span>`}`}</label>`}).join('')}</div></div>`}).join('')}`;hfilter()}
 function hfilter(){const q=hq.trim().toLowerCase(),w=q.split(/\s+/).filter(Boolean);let n=0;for(const r of document.querySelectorAll('#home .hrow')){const ok=w.every(t=>r.dataset.q.includes(t));r.hidden=!ok;if(ok)n++}for(const a of document.querySelectorAll('#home .aisle'))a.hidden=!a.querySelector('.hrow:not([hidden])');const m=$('hqn');if(m)m.textContent=q?(n?n+' gefunden':'Nichts gefunden. Unten „Neue Zutat anlegen“.'):''}
-{const st=document.createElement('style');st.textContent='.hrow[hidden],.aisle[hidden]{display:none!important}.pfg{display:grid;grid-template-columns:auto auto 1fr;gap:6px 14px;align-items:center}.pfn{font-size:14px;min-width:68px}@media(max-width:620px){.pfg{grid-template-columns:1fr}.pfn{font-weight:700;margin-top:6px}}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='.hrow[hidden],.aisle[hidden]{display:none!important}.pfg{display:grid;grid-template-columns:auto auto 1fr;gap:6px 14px;align-items:center}.pfn{font-size:14px;min-width:68px}.usebox{flex-basis:100%;margin-top:0}.usest{list-style:none;padding:0;margin:6px 0 10px}.usest li{padding:4px 0}.usest .small{margin-left:4px}@media(max-width:620px){.pfg{grid-template-columns:1fr}.pfn{font-weight:700;margin-top:6px}}';document.head.appendChild(st)}
 function needv(){const p=S.prof,n=need(),sk=shakeN();
 $('need').innerHTML=`<div class="calc"><div><h2 style="margin-top:0;font-size:32px">Dein Bedarf</h2><div class="form">
 <label>Geschlecht${sel('nsex',[['m','Männlich'],['w','Weiblich']],p.sex)}</label>
@@ -195,6 +208,8 @@ case'slot':S.slots[v]=!S.slots[v];if(S.slots[v]&&!S.plan[v].some(Boolean))rollSl
 case'wf':S.f[g]=v;render();break;
 case'wt':S.taste[g]=v;render();break;
 case'wp':S.pf[g]=v;render();break;
+case'use':{const i=S.use.indexOf(v);if(i<0)S.use.push(v);else S.use.splice(i,1);wctl();save();break}
+case'useclr':S.use=[];wctl();save();break;
 case'roll':rollAll();render(true);break;
 case'roll2':rollAll();S.tab='woche';render(true);window.scrollTo(0,0);break;
 case'clear':S.plan=blankPlan();S.locks={};render();break;
@@ -248,6 +263,7 @@ case'wk':S.f.k=t.value;render();break;case'wz':S.f.z=+t.value;render();break;
 case'wv':S.varty=+t.value;S.locks={};regroup();render();break;
 case'shake':S.shake=t.checked;render();break;case'shakeShop':S.shakeShop=t.checked;render();break;
 case'useHome':S.useHome=t.checked;save();break;
+case'useadd':if(t.value&&!S.use.includes(t.value)){S.use.push(t.value);wctl();save()}break;
 case'hadd':lastAdd=t.value;$('haddu').textContent=unitOf(t.value);break;
 case'h':{const id=t.dataset.id,v=Math.max(0,+t.value||0);if(v)S.home[id]=v;else delete S.home[id];t.closest('.hrow').classList.toggle('has',v>0);soft();break}
 case'smon':S.smon=t.value;statv();save();break;
@@ -258,5 +274,6 @@ case'nact':p.act=+t.value;soft();break;case'ngoal':p.goal=+t.value;soft();break;
 case'mswap':if(M){setGroup(M.s,M.d,t.value);S.locks[lk(M.s,M.d)]=true;M.id=t.value;M.f=fac(R(t.value),M.s);soft();sheet()}break}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.c==='bw'){const n=+t.dataset.n,v=+t.value,o=t.parentNode.querySelector('.bwo');if(o)o.innerHTML=v>0?'→ je Box <b>'+nf(r5(v/n))+' g</b>':'';return}if(e.target.dataset.c==='rq'){S.rf.q=e.target.value;rlist();save()}if(e.target.id==='hq'){hq=e.target.value;hfilter()}});
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
+document.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.t==='use'){S.useOpen=t.open;save()}},true);
 /* Weitere Teile nachladen (in der Web-App; im Artefakt sind sie schon eingebettet) */
-if(document.currentScript&&document.currentScript.src)for(const f of['shakes.js','kochplan.js']){const s=document.createElement('script');s.src=f+'?v=7';s.async=false;document.head.appendChild(s)}
+if(document.currentScript&&document.currentScript.src)for(const f of['rezepte3.js','shakes.js','kochplan.js']){const s=document.createElement('script');s.src=f+'?v=8';s.async=false;document.head.appendChild(s)}
