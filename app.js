@@ -4,8 +4,9 @@ const AIS=['Obst & Gemüse','Kühlregal','Fleisch & Fisch','Tiefkühl','Trockenw
 const PC={fleisch:'var(--redi)',fisch:'var(--blu)',veggie:'var(--grn)'};
 const VER=3;
 const blankPlan=()=>({fr:[null,null,null,null,null],mi:[null,null,null,null,null],ab:[null,null,null,null,null],sn:[null,null,null,null,null]});
-let S={ver:VER,tab:'woche',prof:{sex:'m',age:30,cm:180,kg:75,act:1.55,goal:300,pkg:2},shake:true,shakeShop:true,fruit:'beeren',slots:{fr:false,mi:true,ab:true,sn:true},taste:{fr:'süß',mi:'salzig',ab:'salzig',sn:''},f:{p:'',k:'',z:0},varty:2,useHome:true,home:Object.assign({},HOME0),plan:blankPlan(),locks:{},fav:[],own:[],ownZ:{},got:{},rf:{s:'',t:'',p:'',k:'',z:0,q:'',fav:false},rid:null,budget:100,spent:[],extra:[],smon:'',price:{}};
+let S={ver:VER,tab:'woche',prof:{sex:'m',age:30,cm:180,kg:75,act:1.55,goal:300,pkg:2},shake:true,shakeShop:true,fruit:'beeren',slots:{fr:false,mi:true,ab:true,sn:true},taste:{fr:'süß',mi:'salzig',ab:'salzig',sn:''},pf:{fr:'',mi:'',ab:'',sn:''},f:{p:'',k:'',z:0},varty:2,useHome:true,home:Object.assign({},HOME0),plan:blankPlan(),locks:{},fav:[],own:[],ownZ:{},got:{},rf:{s:'',t:'',p:'',k:'',z:0,q:'',fav:false},rid:null,budget:100,spent:[],extra:[],smon:'',price:{}};
 try{const d=JSON.parse(localStorage.getItem('mealprep-ricardo')||'null');if(d){if(d.ver===2){S=Object.assign(S,d);S.ver=VER;delete S.home.gew;for(const k of SPICE0)if(S.home[k]==null)S.home[k]=HOME0[k];S.spent=S.spent||[];for(const k in S.plan)S.plan[k]=S.plan[k].map(x=>x);}else if(d.ver!==VER){S.prof=d.prof||S.prof;S.fav=d.fav||[];S.own=d.own||[];S.ownZ=d.ownZ||{};S.slots=d.slots||S.slots;S.taste=d.taste||S.taste}else S=Object.assign(S,d)}}catch(e){}
+{const p0=S.f.p||'';S.pf=Object.assign({fr:p0,mi:p0,ab:p0,sn:p0},S.pf||{});S.f.p=''}
 const save=()=>{try{localStorage.setItem('mealprep-ricardo',JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -40,7 +41,7 @@ if(x.d){const n=q/x.d[0];return s+' (≈ '+half(Math.max(.5,n))+' '+(n>1.25?x.d[
 const amtPc=(id,q)=>{const x=X(id),k=Math.max(1,Math.ceil(q-0.15));return k+' '+(k===1?x.sg:x.pl)};
 const amtS=(id,q)=>X(id).gs?amtOnly(id,q)+' (≈ '+amtPc(id,q)+')':amtOnly(id,q);
 const label=(id,q)=>{const a=Z()[id],x=X(id);if(!a)return id;if(x.sp)return'Gewürze';if(a[1]==='Stk')return x.gs?amtOnly(id,q)+' '+short(id):amtOnly(id,q);if(x.gw){const m=amtOnly(id,q).match(/^(.*?) (\(.*\))$/);return m[1]+' '+short(id)+' '+m[2]}return amtOnly(id,q).replace(/ \(≈.*\)$/,'')+' '+short(id)};
-const fits=(r,s)=>r.s.includes(s)&&(!S.taste[s]||r.t===S.taste[s])&&(!S.f.p||r.p===S.f.p)&&(!S.f.k||r.k===S.f.k)&&(!S.f.z||r.z<=S.f.z);
+const fits=(r,s)=>r.s.includes(s)&&(!S.taste[s]||r.t===S.taste[s])&&(!S.pf[s]||r.p===S.pf[s])&&(!S.f.k||r.k===S.f.k)&&(!S.f.z||r.z<=S.f.z);
 /* wie viel vom Rezept (für 5 Portionen) aus dem Vorrat kommt */
 const cover=(r,s,left)=>{let have=0,tot=0;const f=fac(r,s);for(const[id,b]of r.i){if(Z()[id]&&Z()[id][8]==='Öl, Saucen & Gewürze')continue;const nd=qp(id,b,f)*5,k=Z()[id][1]==='Stk'?nd*60:nd;tot+=k;have+=Math.min(left[id]||0,nd)/nd*k}return tot?have/tot:0};
 const pick=(s,ex,left)=>{const c=all().filter(r=>fits(r,s));if(!c.length)return null;const fr=c.filter(r=>!ex.has(r.id));const pool=fr.length?fr:c;
@@ -65,11 +66,10 @@ function kpis(){const n=need(),sh=shop();$('kpis').innerHTML=`<div class="kpi"><
 function tabs(){for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.v===S.tab);for(const v of['woche','kochplan','rezepte','einkauf','stat','home','bedarf'])$('v-'+v).hidden=S.tab!==v}
 function wctl(){
 $('wctl').innerHTML=`<div class="grp"><span class="lab">Mahlzeiten</span><div class="chips">${Object.keys(SL).map(s=>chip('slot','',s,SL[s],!!S.slots[s])).join('')}</div></div>
-<div class="grp"><span class="lab">Eiweißquelle</span><div class="chips">${[['','Alle'],['fleisch','Fleisch'],['fisch','Fisch'],['veggie','Veggie']].map(o=>chip('wf','p',o[0],o[1],S.f.p===o[0])).join('')}</div></div>
 <div class="grp"><span class="lab">Küche</span>${sel('wk',kuO(),S.f.k)}</div>
 <div class="grp"><span class="lab">Kochzeit</span>${sel('wz',[[0,'Egal'],[20,'bis 20 min'],[30,'bis 30 min'],[45,'bis 45 min']],S.f.z)}</div>
 <div class="grp"><span class="lab">Abwechslung</span>${sel('wv',[[1,'1 Rezept pro Mahlzeit'],[2,'2 Rezepte (Mo–Mi, Do–Fr)'],[5,'Jeden Tag anders']],S.varty)}</div>
-<div class="grp" style="flex-basis:100%"><span class="lab">Geschmack je Mahlzeit</span><div class="row">${active().map(s=>`<span class="small" style="min-width:68px">${SL[s]}</span><div class="chips" style="margin-right:12px">${[['','egal'],['süß','süß'],['salzig','salzig']].map(o=>chip('wt',s,o[0],o[1],S.taste[s]===o[0])).join('')}</div>`).join('')}</div></div>
+<div class="grp" style="flex-basis:100%"><span class="lab">Geschmack und Eiweißquelle je Mahlzeit</span><div class="pfg">${active().map(s=>`<span class="pfn">${SL[s]}</span><div class="chips">${[['','egal'],['süß','süß'],['salzig','salzig']].map(o=>chip('wt',s,o[0],o[1],S.taste[s]===o[0])).join('')}</div><div class="chips">${[['','alle'],['fleisch','Fleisch'],['fisch','Fisch'],['veggie','Veggie']].map(o=>chip('wp',s,o[0],o[1],(S.pf[s]||'')===o[0])).join('')}</div>`).join('')}</div></div>
 <label class="tog"><input type="checkbox" data-c="useHome" ${S.useHome?'checked':''}> Vorrat zuerst verbrauchen</label>
 <div class="row"><button class="btn pri" data-a="roll">Woche würfeln</button><button class="btn" data-a="clear">Leeren</button><button class="btn pri" data-a="ckopen">Fertig gekocht</button></div>${ckBanner()}`}
 function week(pop){const n=need();
@@ -77,7 +77,7 @@ $('days').innerHTML=DAYS.map((dn,d)=>{const sk=S.shake?shakeN(d):{kcal:0,p:0};le
 return`<button class="cell${pop?' pop':''}" style="--c:${r.t==='süß'?'var(--sun)':PC[r.p]}" data-a="cell" data-s="${s}" data-d="${d}"><span class="sl"><span>${SL[s]}</span><span>${S.locks[lk(s,d)]?'gesperrt':''}</span></span><span class="nm">${esc(r.n)}</span><span class="mt">×${nf(f,2)} · ${nf(nu.kcal)} kcal · ${nf(nu.p)} g E</span>${fr?`<span class="flag">${fz?'Frisch machen':'Einfrieren'}</span>`:''}</button>`}).join('')+shCell(d,pop);
 const pc=Math.min(100,k/n.T*100);return`<div class="day"><h3>${dn}</h3><div><div class="cells">${cells}</div><div class="tot"><span class="num"><b>${nf(k)}</b> / ${nf(n.T)} kcal</span> · ${nf(p)} / ${n.P} g Eiweiß<div class="bar"><i class="${k>n.T*1.08?'over':''}" style="width:${pc}%"></i></div></div></div></div>`}).join('')}
 function rctl(){const f=S.rf;
-$('rctl').innerHTML=`<div class="grp" style="flex:1 1 220px"><span class="lab">Suche</span><input type="search" id="rq" data-c="rq" value="${esc(f.q)}" placeholder="z. B. Curry, Pute, Topfen"></div>
+$('rctl').innerHTML=`<div class="grp" style="flex:1 1 220px"><span class="lab">Suche</span><input type="search" id="rq" data-c="rq" value="${esc(f.q)}" placeholder="z. B. Gulasch, Pute, Topfen"></div>
 <div class="grp"><span class="lab">Mahlzeit</span><div class="chips">${[['','Alle']].concat(Object.entries(SL)).map(o=>chip('rf','s',o[0],o[1],f.s===o[0])).join('')}</div></div>
 <div class="grp"><span class="lab">Geschmack</span><div class="chips">${[['','Alle'],['süß','Süß'],['salzig','Salzig']].map(o=>chip('rf','t',o[0],o[1],f.t===o[0])).join('')}</div></div>
 <div class="grp"><span class="lab">Eiweißquelle</span><div class="chips">${[['','Alle'],['fleisch','Fleisch'],['fisch','Fisch'],['veggie','Veggie']].map(o=>chip('rf','p',o[0],o[1],f.p===o[0])).join('')}</div></div>
@@ -129,6 +129,7 @@ ${byS.length?`<h3>Wo eingekauft (${monName(mk)})</h3>${byS.map(([n,v])=>`<div st
 function homev(){const z=Z(),ids=Object.keys(z),zo=ids.slice().sort((a,b)=>z[a][0].localeCompare(z[b][0],'de')).filter(id=>!X(id).sp).map(id=>[id,z[id][0]]);if(!z[lastAdd])lastAdd='reis';
 $('home').innerHTML=`<h2 style="margin-top:0;font-size:32px">Zu Hause</h2><p class="small" style="max-width:70ch">Trag ein, was du daheim hast (Gramm, Milliliter oder Stück, 0 heißt nichts da). Beim Würfeln kommen bevorzugt Rezepte dran, die das verbrauchen, und die Einkaufsliste zieht es ab. Vorausgefüllt mit dem Vorrat vom 06.12.</p>
 <div class="row" style="margin:12px 0"><button class="btn pri" data-a="roll2">Woche mit Vorrat würfeln</button><button class="btn pri" data-a="ckopen">Fertig gekocht</button><button class="btn" data-a="hzero">Alles auf 0</button></div>${ckBanner()}
+<div class="row" style="margin:4px 0 12px"><input type="search" id="hq" value="${esc(hq)}" placeholder="Zutat suchen, z. B. Reis, Kartoffel, Skyr" aria-label="Zutat suchen" style="flex:1 1 260px"><span class="small" id="hqn"></span></div>
 <div style="background:var(--card);border-radius:14px;padding:14px 16px;margin:8px 0 18px"><div class="lab" style="margin-bottom:6px">Zum Vorrat hinzufügen (wird zur vorhandenen Menge dazugezählt)</div>
 <div class="row">${sel('hadd',zo,lastAdd)}<input type="number" id="haddq" inputmode="decimal" min="0" step="any" placeholder="Menge" style="width:120px"><span class="small" id="haddu" style="min-width:28px">${unitOf(lastAdd)}</span><button class="btn pri" data-a="hadd">Hinzufügen</button></div>
 <p class="small" id="hmsg" style="margin:6px 0 0">${esc(hmsg)}</p>
@@ -142,7 +143,9 @@ $('home').innerHTML=`<h2 style="margin-top:0;font-size:32px">Zu Hause</h2><p cla
 <label>Packungsgröße (optional)<input type="number" id="hns" min="1"></label>
 <label>Packungspreis € (optional)<input type="number" id="hnpr" min="0" step="0.01"></label></div>
 <div class="row" style="margin-bottom:14px"><button class="btn pri" data-a="hnew">Anlegen und hinzufügen</button></div></details></div>
-${AIS.map(a=>{const its=ids.filter(id=>(AIS.includes(z[id][8])?z[id][8]:'Sonstiges')===a);if(!its.length)return'';return`<div class="aisle"><h3>${a}</h3><div class="hgrid">${its.map(id=>{const x=X(id),v=S.home[id]||0;return`<label class="hrow${v>0?' has':''}"><span>${esc(z[id][0])}</span>${x.sp?`<select data-c="h" data-id="${id}"><option value="0"${v?'':' selected'}>nein</option><option value="1"${v?' selected':''}>ja</option></select><span></span>`:`<input type="number" inputmode="decimal" min="0" step="${z[id][1]==='Stk'?1:50}" data-c="h" data-id="${id}" value="${v||''}" placeholder="0">${S.ownZ[id]?`<button class="btn" data-a="hdel" data-id="${id}" aria-label="Zutat entfernen" title="Eigene Zutat entfernen" style="padding:4px">×</button>`:`<span class="small">${z[id][1]==='Stk'?'Stk':z[id][1]}</span>`}`}</label>`}).join('')}</div></div>`}).join('')}`}
+${AIS.map(a=>{const its=ids.filter(id=>(AIS.includes(z[id][8])?z[id][8]:'Sonstiges')===a);if(!its.length)return'';return`<div class="aisle"><h3>${a}</h3><div class="hgrid">${its.map(id=>{const x=X(id),v=S.home[id]||0;return`<label class="hrow${v>0?' has':''}" data-q="${esc((z[id][0]+' '+id+' '+(x.lb||'')).toLowerCase())}"><span>${esc(z[id][0])}</span>${x.sp?`<select data-c="h" data-id="${id}"><option value="0"${v?'':' selected'}>nein</option><option value="1"${v?' selected':''}>ja</option></select><span></span>`:`<input type="number" inputmode="decimal" min="0" step="${z[id][1]==='Stk'?1:50}" data-c="h" data-id="${id}" value="${v||''}" placeholder="0">${S.ownZ[id]?`<button class="btn" data-a="hdel" data-id="${id}" aria-label="Zutat entfernen" title="Eigene Zutat entfernen" style="padding:4px">×</button>`:`<span class="small">${z[id][1]==='Stk'?'Stk':z[id][1]}</span>`}`}</label>`}).join('')}</div></div>`}).join('')}`;hfilter()}
+function hfilter(){const q=hq.trim().toLowerCase(),w=q.split(/\s+/).filter(Boolean);let n=0;for(const r of document.querySelectorAll('#home .hrow')){const ok=w.every(t=>r.dataset.q.includes(t));r.hidden=!ok;if(ok)n++}for(const a of document.querySelectorAll('#home .aisle'))a.hidden=!a.querySelector('.hrow:not([hidden])');const m=$('hqn');if(m)m.textContent=q?(n?n+' gefunden':'Nichts gefunden. Unten „Neue Zutat anlegen“.'):''}
+{const st=document.createElement('style');st.textContent='.hrow[hidden],.aisle[hidden]{display:none!important}.pfg{display:grid;grid-template-columns:auto auto 1fr;gap:6px 14px;align-items:center}.pfn{font-size:14px;min-width:68px}@media(max-width:620px){.pfg{grid-template-columns:1fr}.pfn{font-weight:700;margin-top:6px}}';document.head.appendChild(st)}
 function needv(){const p=S.prof,n=need(),sk=shakeN();
 $('need').innerHTML=`<div class="calc"><div><h2 style="margin-top:0;font-size:32px">Dein Bedarf</h2><div class="form">
 <label>Geschlecht${sel('nsex',[['m','Männlich'],['w','Weiblich']],p.sex)}</label>
@@ -165,7 +168,7 @@ $('ownf').innerHTML=`<div class="form"><label>Name<input type="text" id="on" max
 <label class="lab" style="display:flex;flex-direction:column;gap:5px;margin-top:12px">Schritte (eine Zeile pro Schritt). Mit {zwiebel}, {reis} usw. wird die passende Menge eingesetzt.<textarea id="ost" rows="5"></textarea></label>
 <div class="row" style="margin:12px 0 16px"><button class="btn pri" data-a="osave">Rezept speichern</button><span class="small" id="omsg"></span></div>`}
 function zf(){$('zf').innerHTML=`<div class="form"><label>Name<input type="text" id="zn" maxlength="40"></label><label>Einheit${sel('zu',[['g','g'],['ml','ml'],['Stk','Stk']],'g')}</label><label>kcal (pro 100 g/ml bzw. Stk)<input type="number" id="zk" min="0"></label><label>Eiweiß g<input type="number" id="zp" min="0" step="0.1"></label><label>Kohlenhydrate g<input type="number" id="zc" min="0" step="0.1"></label><label>Fett g<input type="number" id="zfat" min="0" step="0.1"></label><label>Packungsgröße<input type="number" id="zs" min="1"></label><label>Packungspreis €<input type="number" id="zpr" min="0" step="0.01"></label></div><div class="row" style="margin-bottom:16px"><button class="btn pri" data-a="zsave">Zutat speichern</button><span class="small" id="zmsg"></span></div>`}
-let M=null,lastAdd='reis',hmsg='';
+let M=null,lastAdd='reis',hmsg='',hq='';
 const unitOf=id=>{const a=Z()[id];return a?(a[1]==='Stk'?'Stk':a[1]):''};
 function stepH(r,t){const m={};for(const[id,b]of r.i)m[id]=qp(id,b,M.f)*M.n;return fill(t,m)}
 function sheet(){const r=R(M.id);if(!r){closeOv();return}const f=M.f,nu=nut(r.i,f),ctx=M.s!=null&&M.d!=null,z=Z();
@@ -191,6 +194,7 @@ case'tab':S.tab=v;tabs();if(v==='kochplan')kochplan();save();window.scrollTo(0,0
 case'slot':S.slots[v]=!S.slots[v];if(S.slots[v]&&!S.plan[v].some(Boolean))rollSlot(v);render();break;
 case'wf':S.f[g]=v;render();break;
 case'wt':S.taste[g]=v;render();break;
+case'wp':S.pf[g]=v;render();break;
 case'roll':rollAll();render(true);break;
 case'roll2':rollAll();S.tab='woche';render(true);window.scrollTo(0,0);break;
 case'clear':S.plan=blankPlan();S.locks={};render();break;
@@ -252,7 +256,7 @@ case'rk':S.rf.k=t.value;rlist();save();break;case'rz':S.rf.z=+t.value;rlist();sa
 case'nsex':p.sex=t.value;soft();break;case'nage':p.age=+t.value||p.age;soft();break;case'ncm':p.cm=+t.value||p.cm;soft();break;case'nkg':p.kg=+t.value||p.kg;soft();break;
 case'nact':p.act=+t.value;soft();break;case'ngoal':p.goal=+t.value;soft();break;case'npkg':p.pkg=+t.value;soft();break;
 case'mswap':if(M){setGroup(M.s,M.d,t.value);S.locks[lk(M.s,M.d)]=true;M.id=t.value;M.f=fac(R(t.value),M.s);soft();sheet()}break}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.c==='bw'){const n=+t.dataset.n,v=+t.value,o=t.parentNode.querySelector('.bwo');if(o)o.innerHTML=v>0?'→ je Box <b>'+nf(r5(v/n))+' g</b>':'';return}if(e.target.dataset.c==='rq'){S.rf.q=e.target.value;rlist();save()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.c==='bw'){const n=+t.dataset.n,v=+t.value,o=t.parentNode.querySelector('.bwo');if(o)o.innerHTML=v>0?'→ je Box <b>'+nf(r5(v/n))+' g</b>':'';return}if(e.target.dataset.c==='rq'){S.rf.q=e.target.value;rlist();save()}if(e.target.id==='hq'){hq=e.target.value;hfilter()}});
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 /* Weitere Teile nachladen (in der Web-App; im Artefakt sind sie schon eingebettet) */
-if(document.currentScript&&document.currentScript.src)for(const f of['shakes.js','kochplan.js']){const s=document.createElement('script');s.src=f+'?v=4';s.async=false;document.head.appendChild(s)}
+if(document.currentScript&&document.currentScript.src)for(const f of['shakes.js','kochplan.js']){const s=document.createElement('script');s.src=f+'?v=7';s.async=false;document.head.appendChild(s)}

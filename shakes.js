@@ -1,7 +1,6 @@
 /* ===== Shakes: Auswahl pro Tag, lädt nach app.js ===== */
 Object.assign(Z0,{
 mango:['Mango (TK)','g',60,0.8,14,0.4,750,2.79,'Tiefkühl',{lb:'TK-Mango'}],
-whey:['Proteinpulver Vanille (Whey)','g',380,75,8,6,500,12.99,'Sonstiges',{lb:'Proteinpulver'}],
 bohnen:['Kaffeebohnen','g',10,0,0,0,1000,14.99,'Sonstiges',{}]});
 const MIX='Alles 30–45 Sek. auf höchster Stufe mixen. Zu dick? Einen Schuss Milch oder Wasser dazu.';
 const SHAKES=[
@@ -13,9 +12,11 @@ const SHAKES=[
 {id:'apfel',n:'Apfel-Zimt',t:'fruchtig',i:[['milch',400],['topfen',250],['haferfl',80],['apfel',1],['zimt',2],['walnuss',20]],st:['{apfel} entkernen und grob würfeln, Schale bleibt dran.','Mit {milch}, {topfen}, {haferfl}, {zimt} und {walnuss} in den Mixer.',MIX]},
 {id:'gruen',n:'Grüner Shake',t:'grün',i:[['milch',300],['skyr',250],['spinat',60],['banane',1],['apfel',1],['haferfl',50],['honig',10]],st:['{apfel} entkernen und würfeln, {banane} in Stücke brechen.','Mit {milch}, {skyr}, {spinat} (gefroren), {haferfl} und {honig} in den Mixer.','Etwas länger mixen (60 Sek.), damit der Spinat ganz fein wird.']},
 {id:'leicht',n:'Beeren-Topfen leicht',t:'leicht',i:[['milch',300],['topfen',250],['beeren',150],['honig',10]],st:['{milch}, {topfen}, {beeren} (gefroren) und {honig} in den Mixer.',MIX]},
-{id:'whey',n:'Vanille-Whey-Banane',t:'protein',i:[['milch',400],['whey',30],['banane',1],['haferfl',80],['chia',10]],st:['{milch} zuerst in den Mixer, dann {whey}, damit nichts am Boden klebt.','{banane}, {haferfl} und {chia} dazu.',MIX]}];
+{id:'schokobeeren',n:'Schoko-Beeren',t:'schoko',i:[['milch',400],['skyr',250],['beeren',150],['haferfl',70],['kakao',10],['honig',10]],st:['{milch} und {skyr} in den Mixer.','{beeren} (gefroren), {haferfl}, {kakao} und {honig} dazu.',MIX]},
+{id:'mandel',n:'Mandel-Banane-Zimt',t:'nussig',i:[['milch',400],['skyr',250],['banane',1],['mandeln',20],['haferfl',60],['zimt',1]],st:['{milch} und {skyr} in den Mixer.','{banane} in Stücken, {mandeln}, {haferfl} und {zimt} dazu. Etwas länger mixen, bis die Mandeln fein sind.',MIX]},
+{id:'tropic',n:'Mango-Banane',t:'fruchtig',i:[['milch',300],['joghurt',150],['topfen',200],['mango',120],['banane',1],['haferfl',50]],st:['{milch}, {joghurt} und {topfen} in den Mixer.','{mango} (gefroren), {banane} in Stücken und {haferfl} dazu.',MIX]}];
 const SHR=id=>SHAKES.find(x=>x.id===id);
-const SHDRY=['haferfl','chia','kakao','zimt','walnuss','whey'];
+const SHDRY=['haferfl','chia','kakao','zimt','walnuss','mandeln'];
 const shS=()=>{if(!S.sh||!Array.isArray(S.sh.plan)){const f=SHR(S.fruit)?S.fruit:'beeren';S.sh={n:1,pool:SHAKES.map(x=>x.id),plan:[0,1,2,3,4].map(()=>[f,f])}}const sh=S.sh;sh.pool=(sh.pool||[]).filter(SHR);for(let d=0;d<5;d++){sh.plan[d]=sh.plan[d]||[];for(let k=0;k<2;k++)if(!SHR(sh.plan[d][k]))sh.plan[d][k]=sh.pool[0]||'beeren'}return sh};
 function shDay(d){if(!S.shake)return[];const sh=shS();return sh.plan[d].slice(0,sh.n)}
 const shDayI=d=>{const m={};for(const id of shDay(d))for(const[z,q]of SHR(id).i)m[z]=(m[z]||0)+q;return Object.entries(m)};
