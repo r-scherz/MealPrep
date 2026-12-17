@@ -18,7 +18,9 @@ const basePrice=id=>(Z0[id]||S.ownZ[id]||[])[7];
 const GS={paprika:150,zwiebel:100,banane:120,apfel:150,knobl:4,gurke:400};/* Gramm pro Stück, für Mengen in Gramm */
 const X=id=>{const x=(Z()[id]||[])[9]||{};return GS[id]&&!S.ownZ[id]?Object.assign({gs:GS[id]},x):x};
 const all=()=>BASE.concat(S.own);
-const FRESH=r=>r.st.some(t=>/frisch essen/i.test(t));
+/* nicht zum Einfrieren: wird bei späteren Tagen frisch gemacht statt eingefroren */
+const NOFRZ=new Set('r14 r17 r34 r23 r28 r29 r30 r32 r33 r37 r42 r56 r60 r61 r63 r93 r94 r95 r96 r97 r98 r99 r101 r102 r103 r115 r124 r125 r126'.split(' '));
+const FRESH=r=>NOFRZ.has(r.id)||r.st.some(t=>/frisch essen/i.test(t));
 const R=id=>all().find(r=>r.id===id);
 const qp=(id,b,f)=>X(id).w?Math.max(1,Math.round(b*f)):b*f;
 const nut=(items,f=1)=>{const z=Z();let o={kcal:0,p:0,kh:0,f:0};for(const[id,b]of items){const a=z[id];if(!a)continue;const q=qp(id,b,f),m=a[1]==='Stk'?q:q/100;o.kcal+=a[2]*m;o.p+=a[3]*m;o.kh+=a[4]*m;o.f+=a[5]*m}return o};
