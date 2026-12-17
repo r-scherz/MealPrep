@@ -55,3 +55,5 @@ const shCard=x=>{const nu=nut(x.i),on=S.shake?DAYS.filter((_,d)=>shDay(d).includ
 {const _rctl=rctl,_rlist=rlist;
 rctl=function(){_rctl();const c=[...document.querySelectorAll('#rctl [data-a=rf][data-g=s]')].pop();if(c)c.insertAdjacentHTML('afterend',chip('rf','s','sh','Shakes',S.rf.s==='sh'))};
 rlist=function(){if(S.rf.s==='sh'){const m=shMatch();$('rlist').innerHTML=m.length?m.map(shCard).join(''):'<p class="small">Kein Shake passt zur Suche.</p>';$('rand').innerHTML='';return}_rlist();if(!S.rf.s&&!S.rf.t&&!S.rf.p&&!S.rf.k&&!S.rf.fav){const m=shMatch();if(m.length)$('rlist').insertAdjacentHTML('beforeend',m.map(shCard).join(''))}}}
+/* „Woche würfeln“ würfelt die Shakes mit (vor dem Würfeln der Gerichte, damit der Vorrat stimmt) */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a=roll],[data-a=roll2]');if(t&&S.shake&&!e.target.closest('select,input'))shRoll()},true);
