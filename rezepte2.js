@@ -77,10 +77,10 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 '{oel} in einer großen Pfanne auf Stufe 7 von 9 erhitzen. Huhn 5 Min. rundum anbraten.',
 'Knoblauch und {chili} 30 Sek. mitbraten, dann {tomdose}, {oregano} und {salz} dazu. Auf Stufe 4 10 Min. köcheln lassen.',
 'Nudeln mit einem Schuss Nudelwasser unterheben. In die Boxen, {kaese} drüber.',COOL,AUF]],
-['r71','Griechische Fleischbällchen mit Reis und Tzatziki','mi ab','salzig','fleisch','mediterran',45,4,'rind 140,reis 80,zwiebel 0.3,semmelbr 10,oregano 0.7,kreuzk 0.5,joghurt 80,gurke 0.25,knobl 1,oel 8,salz 1.5,pfeffer 0.3',[
+['r71','Griechische Hackschnitten vom Blech mit Reis und Tzatziki','mi ab','salzig','fleisch','mediterran',35,4,'rind 140,reis 80,zwiebel 0.3,semmelbr 10,oregano 0.7,kreuzk 0.5,joghurt 80,gurke 0.25,knobl 1,oel 8,salz 1.5,pfeffer 0.3',[
 'Backofen auf 200 °C Umluft vorheizen, Blech mit Backpapier auslegen.',REIS,
-'{zwiebel} sehr fein würfeln. Mit {rind}, {semmelbr}, {oregano}, {kreuzk}, {pfeffer}, 2/3 vom {salz} und 2 EL Wasser pro Portion verkneten.',
-'Mit nassen Händen walnussgroße Bällchen formen, aufs Blech legen, mit {oel} beträufeln und 15 Min. backen.',
+'{zwiebel} sehr fein würfeln. In einer großen Schüssel mit {rind}, {semmelbr}, {oregano}, {kreuzk}, {pfeffer}, 2/3 vom {salz} und 2 EL Wasser pro Portion verkneten.',
+'Die Masse auf dem Blech mit nassen Händen etwa 2 cm dick flach drücken. Mit {oel} bepinseln und 18–20 Min. backen. Danach in Quadrate schneiden.',
 'Tzatziki: {gurke} grob reiben und gut ausdrücken. Mit {joghurt}, {knobl} (gepresst) und dem restlichen Salz verrühren. In eigene kleine Boxen füllen, kalt dazu essen.',COOL,AUF]],
 ['r72','Seelachs mit Tomaten, Zucchini und Reis','mi ab','salzig','fisch','mediterran',35,3,'seelachs 170,reis 80,zucchini 150,tomaten 100,oel 10,oregano 0.5,knobl 1,zitrone 10,salz 1.2,pfeffer 0.3',[
 '{seelachs} am Vorabend im Kühlschrank auftauen.',
@@ -156,12 +156,12 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 '{oel} in einem Topf auf Stufe 6 von 9 erhitzen, Zwiebel, Knoblauch und Paprika 5 Min. braten.',
 '{paprikap}, {kreuzk} und {chili} 30 Sek. mitrösten. {tomdose}, {linsen} (abgespült), {salz} und pro Portion 120 ml Wasser dazu, auf Stufe 3 15 Min. köcheln lassen.',
 '{kidney} (abgespült) und {mais} dazu und 5 Min. weiterköcheln. Mit Reis in die Boxen, {sauerrahm} extra.',COOL,AUF]],
-['r82','Enchiladas mit Huhn und Bohnen','mi ab','salzig','fleisch','mexikanisch',45,4,'wraps 2,haehnchen 120,kidney 60,mais 40,passiert 120,kaese 30,zwiebel 0.3,oel 6,paprikap 1.5,kreuzk 1,salz 1',[
-'Backofen auf 200 °C Umluft vorheizen.',
+['r82','Enchilada-Auflauf mit Huhn und Bohnen','mi ab','salzig','fleisch','mexikanisch',40,4,'wraps 2,haehnchen 120,kidney 60,mais 40,passiert 120,kaese 30,zwiebel 0.3,oel 6,paprikap 1.5,kreuzk 1,salz 1',[
+'Backofen auf 200 °C Umluft vorheizen, Auflaufform bereitstellen.',
 '{haehnchen} in kleine Würfel, {zwiebel} fein würfeln.',
-'{oel} in einer Pfanne auf Stufe 8 von 9 erhitzen, Huhn und Zwiebel 6 Min. braten. {paprikap}, {kreuzk}, {salz}, {kidney} (abgespült), {mais} und ein Drittel von {passiert} dazu, 2 Min. köcheln lassen.',
-'Die Füllung auf die {wraps} verteilen, einrollen und mit der Naht nach unten eng in die Auflaufform legen.',
-'Restliche passierte Tomaten drübergießen, {kaese} drüberstreuen und 20 Min. backen.',COOL,AUF]],
+'{oel} in einer großen Pfanne auf Stufe 8 von 9 erhitzen, Huhn und Zwiebel 6 Min. braten. {paprikap}, {kreuzk}, {salz}, {kidney} (abgespült), {mais} und die Hälfte von {passiert} dazu, 2 Min. köcheln lassen.',
+'Schichten wie eine Lasagne: etwas restliche Sauce auf den Boden, {wraps} überlappend einlegen (zurechtreißen), Füllung, wieder Wraps. Mit Wraps abschließen, restliche passierte Tomaten drüber, {kaese} drüberstreuen.',
+'20 Min. backen. 10 Min. abkühlen lassen und in so viele Stücke schneiden, wie du Portionen hast.',COOL,AUF]],
 ['r83','Mexikanische Hühnersuppe mit Reis und Bohnen','mi ab','salzig','fleisch','mexikanisch',35,4,'haehnchen 140,reis 50,mais 60,kidney 60,tomdose 150,zwiebel 0.4,paprika 0.5,suppe 4,oel 5,kreuzk 1,chili 0.3,salz 0.5,zitrone 10',[
 '{zwiebel} würfeln, {paprika} in 1 cm Würfel, {haehnchen} in 2 cm Würfel schneiden.',
 '{oel} in einem großen Topf auf Stufe 7 von 9 erhitzen, Huhn, Zwiebel und Paprika 5 Min. anbraten. {kreuzk} und {chili} 30 Sek. mitrösten.',
@@ -222,19 +222,19 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 '{oel} in einer Pfanne auf Stufe 8 von 9 erhitzen, Huhn 5 Min. braten, bis es durch ist. Abkühlen lassen.',
 '{gurke} in dünne Stifte schneiden.',
 '{wraps} mit {joghurt} bestreichen, Huhn und Gurke drauf, fest einrollen und in Folie wickeln. Kalt essen.']],
-['r100','Apfel-Skyr-Muffins','sn fr','süß','veggie','international',30,4,'haferfl 40,apfel 0.5,skyr 60,eier 1,zimt 0.5,backp 2,honig 8',[
-'Backofen auf 180 °C Umluft vorheizen, Muffinblech mit Papierförmchen auslegen.',
+['r100','Apfel-Skyr-Schnitten','sn fr','süß','veggie','international',35,4,'haferfl 40,apfel 0.5,skyr 60,eier 1,zimt 0.5,backp 2,honig 8',[
+'Backofen auf 180 °C Umluft vorheizen, Auflaufform mit Backpapier auslegen.',
 '{apfel} grob reiben.',
-'{eier}, {skyr} und {honig} verrühren. {haferfl}, {zimt}, {backp} und Apfel unterrühren. Pro Portion 2 Förmchen füllen.',
-'20 Min. backen, bis ein Zahnstocher sauber herauskommt. Abkühlen lassen.']],
+'In einer großen Schüssel {eier}, {skyr} und {honig} verrühren. {haferfl}, {zimt}, {backp} und Apfel unterrühren.',
+'In die Form streichen und 25 Min. backen, bis ein Holzspieß sauber herauskommt. Auskühlen lassen und in Stücke schneiden.']],
 ['r101','Topfen-Gurken-Dip mit Karottensticks','sn','salzig','veggie','österreichisch',10,3,'topfen 150,joghurt 50,gurke 0.25,karotten 120,knobl 0.5,petersilie 2,salz 0.4,pfeffer 0.2',[
 '{gurke} grob reiben und ausdrücken.',
 'Mit {topfen}, {joghurt}, {knobl} (gepresst), {petersilie}, {salz} und {pfeffer} verrühren und in Boxen füllen.',
 '{karotten} schälen und in Sticks schneiden, extra einpacken.']],
-['r102','Schinken-Frischkäse-Röllchen mit Paprika','sn','salzig','fleisch','international',10,3,'schinken 80,frischk 30,paprika 0.5,pfeffer 0.2',[
-'{paprika} in schmale Streifen schneiden.',
-'{schinken} mit {frischk} bestreichen und mit {pfeffer} würzen.',
-'Je einen Paprikastreifen drauflegen, einrollen und in Boxen legen.']],
+['r102','Schinken mit Paprika-Sticks und Frischkäse-Dip','sn','salzig','fleisch','international',5,3,'schinken 80,frischk 30,paprika 0.5,pfeffer 0.2',[
+'{paprika} in Sticks schneiden.',
+'{frischk} mit {pfeffer} glatt rühren und in kleine Extra-Boxen füllen.',
+'{schinken} locker gefaltet mit den Paprika-Sticks in die Boxen legen. In der Arbeit Schinken und Paprika in den Dip tunken.']],
 ['r103','Bulgursalat mit Feta, Tomaten und Gurke','sn mi','salzig','veggie','mediterran',20,4,'bulgur 40,tomaten 100,gurke 0.25,feta 60,oel 6,zitrone 10,petersilie 3,salz 0.4',[
 '{bulgur} mit {salz} und pro Portion 80 ml kochendem Wasser übergießen, zudecken und 15 Min. quellen lassen.',
 '{tomaten} und {gurke} in kleine Würfel schneiden.',

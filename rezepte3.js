@@ -22,11 +22,6 @@ QC,
 QC,
 '{oel} in einer Pfanne auf Stufe 8 von 9 erhitzen, Paprika und Zucchini 5 Min. braten.',
 '{tomark} und {kreuzk} 1 Min. mitrösten. Couscous und Thunfisch unterheben, mit {zitrone} abschmecken.',COOL,AUF]],
-['r108','Quesadillas mit Huhn und Bohnen','mi ab','salzig','fleisch','mexikanisch',20,3,'wraps 2,haehnchen 110,kidney 50,mais 30,kaese 35,paprikap 1,kreuzk 0.5,oel 5,salz 0.8',[
-'{haehnchen} in kleine Würfel schneiden, mit {paprikap}, {kreuzk} und {salz} würzen. {kidney} abspülen und leicht zerdrücken.',
-'{oel} in einer Pfanne auf Stufe 8 von 9 erhitzen, Huhn 5 Min. braten, bis es durch ist. Bohnen und {mais} 1 Min. mitbraten.',
-'Füllung auf eine Hälfte der {wraps} verteilen, {kaese} drüber, zuklappen.',
-'In der trockenen Pfanne auf Stufe 6 pro Seite 2 Min. knusprig braten. Halbieren.',COOL,'Aufwärmen: ohne Wasser, Deckel lose, 800 W für 1,5–2 Min. Knuspriger wird es im Sandwichtoaster.']],
 ['r109','Gnocchi mit Faschiertem in Tomatensauce','mi ab','salzig','fleisch','italienisch',20,4,'gnocchi 220,rind 110,passiert 150,zwiebel 0.3,oel 5,basilikum 0.5,salz 1.2,pfeffer 0.3',[
 '{zwiebel} fein würfeln.',
 '{oel} in einer großen Pfanne auf Stufe 8 von 9 erhitzen, {rind} 5 Min. krümelig braten, Zwiebel 2 Min. mitbraten.',
@@ -96,15 +91,12 @@ QC,
 '{zucchini} in halbe Scheiben schneiden, {knobl} hacken.',
 '{oel} in einer Pfanne auf Stufe 8 von 9 erhitzen, Zucchini 4 Min. braten. Garnelen und Knoblauch dazu, 3 Min. braten, bis die Garnelen rosa sind.',
 'Mit Couscous und {zitrone} mischen, {feta} drüberbröseln.',COOL,AUF]],
-['r123','Bohnen-Mais-Quesadillas','mi ab sn','salzig','veggie','mexikanisch',15,3,'wraps 2,kidney 80,mais 40,kaese 40,paprika 0.3,kreuzk 0.5,oel 5,salz 0.5',[
+['r123','Mexikanischer Tortilla-Auflauf mit Bohnen','mi ab','salzig','veggie','mexikanisch',30,4,'wraps 2,kidney 80,mais 40,kaese 40,passiert 80,paprika 0.3,kreuzk 0.5,oel 5,salz 0.5',[
+'Backofen auf 200 °C Umluft vorheizen, Auflaufform bereitstellen.',
 '{paprika} fein würfeln. {kidney} abspülen und mit der Gabel grob zerdrücken.',
-'{oel} in einer Pfanne auf Stufe 7 von 9 erhitzen, Paprika 2 Min. braten. Bohnen, {mais}, {kreuzk} und {salz} 2 Min. mitbraten.',
-'Füllung auf eine Hälfte der {wraps} verteilen, {kaese} drüber, zuklappen.',
-'In der trockenen Pfanne auf Stufe 6 pro Seite 2 Min. knusprig braten. Halbieren.',COOL,'Aufwärmen: ohne Wasser, Deckel lose, 800 W für 1,5–2 Min.']],
-['r124','Schinken-Käse-Omelett mit Vollkornbrot','fr','salzig','fleisch','international',10,3,'eier 3,schinken 40,kaese 15,brot 60,oel 4,salz 0.3,pfeffer 0.2',[
-'{schinken} in Streifen schneiden. {eier} mit {salz} und {pfeffer} verquirlen.',
-'{oel} in einer Pfanne auf Stufe 5 von 9 erhitzen, Eier hineingießen, Schinken und {kaese} drüberstreuen, zudecken und 3 Min. stocken lassen.',
-'Zusammenklappen und in Boxen legen. {brot} extra einpacken. Aufwärmen: 1 Min. bei 600 W.']],
+'{oel} in einer Pfanne auf Stufe 7 von 9 erhitzen, Paprika 2 Min. braten. Bohnen, {mais}, {kreuzk}, {salz} und die Hälfte von {passiert} 2 Min. mitköcheln.',
+'Schichten: {wraps} überlappend einlegen (zurechtreißen), Bohnenfüllung, etwas {kaese}, wieder Wraps. Restliche passierte Tomaten und restlichen Käse obendrauf.',
+'20 Min. backen. 10 Min. abkühlen lassen und in so viele Stücke schneiden, wie du Portionen hast.',COOL,AUF]],
 ['r125','Apfel-Zimt-Couscous mit Skyr','fr sn','süß','veggie','international',10,3,'couscous 50,apfel 0.5,skyr 150,zimt 0.5,honig 8,walnuss 10,milch 100',[
 '{milch} in einem kleinen Topf auf Stufe 7 von 9 aufkochen, vom Herd nehmen. {couscous} und {zimt} einrühren, zudecken, 5 Min. quellen lassen.',
 '{apfel} entkernen und klein würfeln.',
