@@ -32,15 +32,34 @@ const YF={reis:2.5,nudeln:2.2,couscous:2.2,linsen:2.3,haehnchen:.75,pute:.75,rin
 const PCW={eier:55,banane:120,apfel:150,paprika:150,zwiebel:100,gurke:400,knobl:4};
 const PIECE=['lachs','wraps'];
 const r5=g=>Math.max(5,Math.round(g/5)*5);
-function boxParts(r,q){const z=Z(),side=r.st.includes(REIS)&&q.reis?'reis':r.st.includes(NUD)&&q.nudeln?'nudeln':null;let main=0,sd=0;const pcs=[];
-for(const id in q){const a=z[id];if(!a||X(id).sp)continue;if(PIECE.includes(id)){pcs.push(id);continue}const g=(a[1]==='Stk'?q[id]*(PCW[id]||X(id).gs||50):q[id])*(YF[id]||1);if(id===side)sd+=g;else main+=g}
-return{side,sd,main,pcs}}
+/* Was getrennt in die Box kommt (Topping, Extra-Box, ganz mitnehmen): pro Box ausweisen statt im Gericht verstecken */
+const EXS=/extra|Extra-|mitnehmen|einpacken|dazupacken|beim Essen/i,EXT=/(?<!Deckel )\b(obendrauf|drauf|drauflegen|drüberträufeln|drüberbröseln|drüber)\b/i;
+function boxExtras(r,q){const groups=[],seen=new Set();let boxed=false;const ids=s=>[...s.matchAll(/\{(\w+)\}/g)].map(m=>m[1]).filter(id=>q[id]&&!X(id).sp&&!X(id).gw&&!PIECE.includes(id)&&!seen.has(id));
+const add=l=>{for(const id of l){seen.add(id);groups.push({l:null,ids:[id]})}};
+for(const t of r.st){if(t===COOL||t===AUF||t.includes(COOL)||/^Aufwärmen/.test(t))continue;
+const lm=t.match(/^([A-ZÄÖÜ][\wäöüß-]{2,18}):\s/);
+if(lm&&(/Box/.test(t)||EXS.test(t))){const g=ids(t);if(g.length){g.forEach(id=>seen.add(id));groups.push({l:lm[1],ids:g})}continue}
+for(const sn of t.split(/(?<=\.)\s+(?=[A-ZÄÖÜ{])/)){const bi=sn.search(/Box/);
+if(EXS.test(sn))add(ids(sn));
+else if(bi>=0)add(ids(sn.slice(bi)));
+else if(boxed&&EXT.test(sn))add(ids(sn));
+if(bi>=0)boxed=true}}
+return groups}
+const exW=(id,q)=>{const a=Z()[id];return(a[1]==='Stk'?q*(PCW[id]||X(id).gs||50):q)*(YF[id]||1)};
+const gR=g=>g<20?Math.max(1,Math.round(g)):g<100?Math.round(g/5)*5:Math.round(g/10)*10;
+const exTxt=(e,q,n)=>{if(e.l)return`${esc(e.l)} ca. ${nf(gR(e.ids.reduce((x,id)=>x+exW(id,q[id]),0)/n))} g`;const id=e.ids[0],a=Z()[id],k=q[id]/n;
+if(a[1]==='Stk'&&!X(id).gs)return`${half(k)} ${esc(k<=1?X(id).sg:X(id).pl)}`;if(X(id).gs)return`${esc(short(id))} ${nf(gR(k*X(id).gs))} g`+(k>=.4?` (≈ ${half(k)} ${esc(k<=1?X(id).sg:X(id).pl)})`:'');
+return`${esc(short(id))} ${nf(gR(k))} ${a[1]==='ml'?'ml':'g'}`};
+function boxParts(r,q){const z=Z(),side=r.st.includes(REIS)&&q.reis?'reis':r.st.includes(NUD)&&q.nudeln?'nudeln':null;let main=0,sd=0;const pcs=[],ex=boxExtras(r,q),exS=new Set(ex.flatMap(e=>e.ids));
+for(const id in q){const a=z[id];if(!a||X(id).sp||exS.has(id))continue;if(PIECE.includes(id)){pcs.push(id);continue}const g=(a[1]==='Stk'?q[id]*(PCW[id]||X(id).gs||50):q[id])*(YF[id]||1);if(id===side)sd+=g;else main+=g}
+return{side,sd,main,pcs,ex}}
 const bwIn=n=>`<span class="row" style="gap:6px;margin-top:4px"><span class="small">Selbst gewogen:</span><input type="number" data-c="bw" data-n="${n}" inputmode="decimal" min="0" step="10" placeholder="g gesamt" style="width:110px;min-height:36px;padding:4px 6px" aria-label="Gewogene Gesamtmenge in Gramm"><span class="bwo small"></span></span>`;
 function boxHtml(r,q,n,compact){const b=boxParts(r,q),z=Z(),row=(l,g)=>`<tr><td>${l}<br>${bwIn(n)}</td><td class="r">ca. ${nf(rg(g))} g</td><td class="r"><b>ca. ${nf(r5(g/n))} g</b></td></tr>`;
 let t=`<table style="margin-top:6px"><thead><tr><th>Was</th><th class="r">gesamt</th><th class="r">je Box</th></tr></thead><tbody>`;
 if(b.side)t+=row(b.side==='reis'?'Reis (gekocht)':'Nudeln (gekocht)',b.sd);
 if(b.main>1)t+=row(b.side?'Alles andere (Pfanne, Sauce)':'Fertiges Gericht',b.main);
 for(const id of b.pcs){const k=q[id]/n;t+=`<tr><td>${esc(z[id][0])}</td><td class="r">${amtOnly(id,q[id])}</td><td class="r"><b>${nf(k,k%1?1:0)} ${esc(k===1?X(id).sg:X(id).pl)}</b></td></tr>`}
+for(const e of b.ex)t+=`<tr><td>${e.l?esc(e.l):esc(z[e.ids[0]][0])} <span class="small">(extra)</span></td><td class="r">${e.l?'':amtOnly(e.ids[0],q[e.ids[0]])}</td><td class="r"><b>${exTxt(e,q,n)}</b></td></tr>`;
 t+='</tbody></table>';
 return`${compact?'':`<h3>Aufteilen in ${n} ${n===1?'Box':'Boxen'}</h3>`}${t}<p class="small" style="margin:6px 0 0">Schätzung aus den Rohmengen: Reis und Nudeln nehmen Wasser auf, Fleisch und Gemüse verlieren beim Braten. Am genauesten: leeren Topf wiegen, nach dem Kochen voll wiegen, die Differenz bei „Selbst gewogen“ eintragen. Dann wird genau durch ${n} geteilt.</p>`}
 /* ===== Gesamt-Kochplan: alle Gerichte der Woche in einem Ablauf ===== */
@@ -74,6 +93,7 @@ function boxLine(r,q,n){const b=boxParts(r,q),z=Z(),parts=[];
 if(b.side)parts.push(`<b>${b.side==='reis'?'Reis':'Nudeln'} ca. ${nf(r5(b.sd/n))} g</b>`);
 if(b.main>1)parts.push(`<b>${b.side?'Rest':'Gericht'} ca. ${nf(r5(b.main/n))} g</b>`);
 for(const id of b.pcs){const k=q[id]/n;parts.push(`<b>${nf(k,k%1?1:0)} ${esc(k===1?X(id).sg:X(id).pl)}</b>`)}
+for(const e of b.ex)parts.push(`<b>${exTxt(e,q,n)}</b>`);
 const rows=[];if(b.side)rows.push([b.side==='reis'?'Reis gekocht':'Nudeln gekocht',b.sd]);if(b.main>1)rows.push([b.side?'Rest':'Gericht',b.main]);
 return`<p class="boxl">Je Box: ${parts.join(' + ')}</p><details class="bwd"><summary>Mit Waage genau teilen</summary>${rows.map(([l,g])=>`<div style="margin:6px 0"><span class="small">${l}: geschätzt ca. ${nf(rg(g))} g gesamt</span>${bwIn(n)}</div>`).join('')}</details>`}
 function kochplan(){const cp=cpS(),all=cpDishes(),z=Z(),el=$('kplan');if(!el)return;cp.d=cp.d||{};
@@ -145,6 +165,7 @@ body+=card(esc(D.r.n),D.n+' '+(D.n===1?'Box':'Boxen'),boxLine(D.r,D.q,D.n)+(pt.l
 /* Übersicht */
 const cols=active(),grid=DAYS.map((dn,d)=>`<tr><td><b>${dn}</b></td>${cols.map(s=>{const D=sel.find(x=>x.days.some(([a,b])=>a===s&&b===d));if(!D)return'<td class="small">–</td>';const tk=d+1>D.r.h&&d>0,fs=tk&&FRESH(D.r);return`<td><span class="bdg ${fs?'fr':tk?'tk':'kue'}">${fs?'Frisch':tk?'TK':'Kühl'}</span><br><span class="small">${esc(D.r.n)}</span></td>`}).join('')}</tr>`).join('');
 const nk=sel.reduce((x,D)=>x+D.days.filter(([s,d])=>!(d+1>D.r.h&&d>0)).length,0),nt=frz.length;
+body+=`<div class="kpd"><div class="kph"><b>Packliste: Was in jede Box kommt</b><span class="small">pro Box, schon durch die Anzahl geteilt</span></div><div style="overflow-x:auto"><table><thead><tr><th>Gericht</th><th class="r">Boxen</th><th>Je Box</th></tr></thead><tbody>${sel.map(D=>{const b=boxParts(D.r,D.q),n=D.n,p=[];if(b.side)p.push((b.side==='reis'?'Reis':'Nudeln')+' ca. '+nf(r5(b.sd/n))+' g');if(b.main>1)p.push((b.side?'Rest':'Gericht')+' ca. '+nf(r5(b.main/n))+' g');for(const id of b.pcs){const x=D.q[id]/n;p.push(nf(x,x%1?1:0)+' '+(x===1?X(id).sg:X(id).pl))}for(const e of b.ex)p.push(exTxt(e,D.q,n));return`<tr><td>${esc(D.r.n)}</td><td class="r">${n}</td><td>${p.join(' + ')}</td></tr>`}).join('')}${Object.keys(shc).map(id=>{const s=SHR(id),dry=s.i.filter(([x])=>SHDRY.includes(x));return dry.length?`<tr><td>Shake ${esc(s.n)} <span class="small">(Becher)</span></td><td class="r">${shc[id]}</td><td>${dry.map(([x,q])=>esc(label(x,q))).join(' + ')}</td></tr>`:''}).join('')}</tbody></table></div></div>`;
 body+=`<div class="kpd"><div class="kph"><b>Aufbewahrung auf einen Blick</b><span class="small">${nk} Boxen Kühlschrank${nt?' · '+nt+' Tiefkühler':''}${shN?' · '+Object.values(shc).reduce((a,b)=>a+b,0)+' Shake-Becher':''}</span></div><div style="overflow-x:auto"><table class="sgrid"><thead><tr><th></th>${cols.map(s=>`<th>${SL[s]}</th>`).join('')}</tr></thead><tbody>${grid}</tbody></table></div>
 ${frz.length?`<p class="small" style="margin:10px 0 4px"><b>Auftau-Erinnerungen</b></p><ol class="kp">${frz.sort((a,b)=>a[2]-b[2]).map(([D,s,d])=>li('tk:'+D.r.id+s+d,`<b>${DAYS[d-1]}-Abend:</b> ${esc(D.r.n)} (für ${DAYS[d]} ${SL[s]}) vom Tiefkühler in den Kühlschrank.`)).join('')}</ol>`:''}</div>`;
 const auf={};for(const D of sel)for(const t of D.r.st)if(AUFW(t))(auf[t]=auf[t]||[]).push(D.r.n);
