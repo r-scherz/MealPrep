@@ -177,8 +177,8 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 ['r92','Baked Oats Schoko-Banane','fr sn','süß','veggie','international',30,4,'haferfl 60,banane 1,milch 100,skyr 100,eier 1,kakao 6,backp 1,honig 5',[
 'Backofen auf 180 °C Umluft vorheizen.',
 '{banane} mit der Gabel zerdrücken. Mit {eier}, {milch}, {skyr} und {honig} verrühren.',
-'{haferfl}, {kakao} und {backp} unterrühren. In eine Auflaufform oder ofenfeste Gläser füllen.',
-'20 Min. (Gläser) bzw. 25 Min. (Form) backen. Abkühlen lassen, verschließen. Kalt oder 1 Min. bei 600 W warm essen.']],
+'{haferfl}, {kakao} und {backp} unterrühren. In eine Auflaufform füllen.',
+'25 Min. backen. Abkühlen lassen, in Stücke schneiden und in Boxen füllen. Kalt oder 1 Min. bei 600 W warm essen.']],
 ['r90','Frühstücks-Burrito mit Rührei und Bohnen','fr','salzig','veggie','mexikanisch',20,3,'wraps 1,eier 2,kidney 40,kaese 20,paprika 0.3,oel 4,salz 0.4,paprikap 0.5',[
 '{paprika} fein würfeln, {kidney} abspülen und leicht zerdrücken.',
 '{eier} mit {salz} und {paprikap} verquirlen.',
@@ -201,7 +201,7 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 '{tomaten} in Spalten schneiden und extra einpacken.',
 'Aufstrich in Dosen füllen. {brot} extra einpacken und erst in der Arbeit bestreichen.']],
 ['r95','Mango-Skyr-Bowl mit Hafer und Mandeln','fr sn','süß','veggie','international',5,4,'skyr 200,mango 100,haferfl 30,mandeln 10,honig 5',[
-'{skyr} mit {honig} in Gläser füllen.',
+'{skyr} mit {honig} in Boxen füllen.',
 '{mango} gefroren drauf, sie taut bis zum Essen auf.',
 '{haferfl} und {mandeln} (grob gehackt) in ein kleines Extra-Döschen, damit sie knackig bleiben.']],
 ['r96','Eierspeis mit Speck und Vollkornbrot','fr','salzig','fleisch','österreichisch',15,3,'eier 3,speck 20,brot 70,fruehl 10,salz 0.3,pfeffer 0.2',[
@@ -212,7 +212,7 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 /* ===== Snacks ===== */
 ['r97','Schoko-Topfen mit Banane','sn','süß','veggie','international',5,3,'topfen 200,banane 0.5,kakao 5,honig 8,milch 30',[
 '{topfen}, {milch}, {kakao} und {honig} glatt rühren.',
-'In Gläser füllen. {banane} erst beim Essen in Scheiben schneiden, sonst wird sie braun.']],
+'In Boxen füllen. {banane} erst beim Essen in Scheiben schneiden, sonst wird sie braun.']],
 ['r98','Thunfisch-Bohnen-Salat','sn mi','salzig','fisch','mediterran',10,3,'thun 70,weisse 100,tomaten 80,fruehl 15,oel 6,zitrone 10,salz 0.4,pfeffer 0.2',[
 '{weisse} abspülen und abtropfen lassen. {thun} abtropfen lassen.',
 '{tomaten} würfeln, {fruehl} in Ringe schneiden.',
