@@ -286,4 +286,4 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.c==='bw'){co
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 document.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.t==='use'){S.useOpen=t.open;save()}},true);
 /* Weitere Teile nachladen (in der Web-App; im Artefakt sind sie schon eingebettet) */
-if(document.currentScript&&document.currentScript.src)for(const f of['rezepte3.js','shakes.js','kochplan.js','tracker.js']){const s=document.createElement('script');s.src=f+'?v=11';s.async=false;document.head.appendChild(s)}
+if(document.currentScript&&document.currentScript.src)for(const f of['rezepte3.js','shakes.js','kochplan.js','tracker.js']){const s=document.createElement('script');s.src=f+'?v=12';s.async=false;document.head.appendChild(s)}
