@@ -81,7 +81,7 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 'Backofen auf 200 °C Umluft vorheizen, Blech mit Backpapier auslegen.',REIS,
 '{zwiebel} sehr fein würfeln. Mit {rind}, {semmelbr}, {oregano}, {kreuzk}, {pfeffer}, 2/3 vom {salz} und 2 EL Wasser pro Portion verkneten.',
 'Mit nassen Händen walnussgroße Bällchen formen, aufs Blech legen, mit {oel} beträufeln und 15 Min. backen.',
-'Tzatziki: {gurke} grob reiben und gut ausdrücken. Mit {joghurt}, {knobl} (gepresst) und dem restlichen Salz verrühren. In eigene kleine Dosen füllen, kalt dazu essen.',COOL,AUF]],
+'Tzatziki: {gurke} grob reiben und gut ausdrücken. Mit {joghurt}, {knobl} (gepresst) und dem restlichen Salz verrühren. In eigene kleine Boxen füllen, kalt dazu essen.',COOL,AUF]],
 ['r72','Seelachs mit Tomaten, Zucchini und Reis','mi ab','salzig','fisch','mediterran',35,3,'seelachs 170,reis 80,zucchini 150,tomaten 100,oel 10,oregano 0.5,knobl 1,zitrone 10,salz 1.2,pfeffer 0.3',[
 '{seelachs} am Vorabend im Kühlschrank auftauen.',
 'Backofen auf 200 °C Umluft vorheizen.',REIS,
@@ -150,7 +150,7 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 '{haehnchen} in 1 cm Streifen schneiden, mit {paprikap}, {kreuzk}, {chili}, {oregano}, {salz} und {zitrone} mischen.',
 '{paprika} und {zwiebel} in Streifen schneiden.',
 'Die Hälfte vom {oel} in einer großen Pfanne auf Stufe 9 von 9 erhitzen. Huhn 5 Min. braten, herausnehmen.',
-'Restliches Öl, Paprika und Zwiebel 5 Min. braten, bis sie Röstspuren haben. Huhn zurück, 1 Min. durchschwenken. Mit Reis in die Boxen, {sauerrahm} in eigene kleine Dosen.',COOL,AUF]],
+'Restliches Öl, Paprika und Zwiebel 5 Min. braten, bis sie Röstspuren haben. Huhn zurück, 1 Min. durchschwenken. Mit Reis in die Boxen, {sauerrahm} in eigene kleine Boxen.',COOL,AUF]],
 ['r81','Chili sin Carne mit Reis','mi ab','salzig','veggie','mexikanisch',40,5,'kidney 120,mais 50,linsen 30,tomdose 200,zwiebel 0.5,paprika 0.5,knobl 1,reis 75,oel 6,paprikap 2,kreuzk 1.5,chili 0.3,salz 1.3,sauerrahm 30',[REIS,
 '{zwiebel} und {knobl} fein würfeln, {paprika} in 1 cm Würfel schneiden.',
 '{oel} in einem Topf auf Stufe 6 von 9 erhitzen, Zwiebel, Knoblauch und Paprika 5 Min. braten.',
@@ -195,20 +195,20 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 '{eier} in kochendes Wasser legen und auf Stufe 7 von 9 10 Min. hart kochen, kalt abschrecken und schälen.',
 '{fruehl} in feine Ringe schneiden.',
 'Eier mit der Gabel fein zerdrücken, mit {joghurt}, {senf}, Frühlingszwiebeln, {salz} und {pfeffer} verrühren.',
-'Aufstrich in Dosen füllen, {brot} extra einpacken und erst in der Arbeit bestreichen, sonst wird es weich.']],
+'Aufstrich in Boxen füllen, {brot} extra einpacken und erst in der Arbeit bestreichen, sonst wird es weich.']],
 ['r94','Feta-Topfen-Aufstrich mit Vollkornbrot und Tomaten','fr sn','salzig','veggie','mediterran',10,4,'brot 100,feta 50,topfen 80,tomaten 60,oregano 0.3,oel 3,pfeffer 0.2',[
 '{feta} mit der Gabel fein zerdrücken. Mit {topfen}, {oel}, {oregano} und {pfeffer} glatt rühren.',
 '{tomaten} in Spalten schneiden und extra einpacken.',
-'Aufstrich in Dosen füllen. {brot} extra einpacken und erst in der Arbeit bestreichen.']],
+'Aufstrich in Boxen füllen. {brot} extra einpacken und erst in der Arbeit bestreichen.']],
 ['r95','Mango-Skyr-Bowl mit Hafer und Mandeln','fr sn','süß','veggie','international',5,4,'skyr 200,mango 100,haferfl 30,mandeln 10,honig 5',[
 '{skyr} mit {honig} in Boxen füllen.',
 '{mango} gefroren drauf, sie taut bis zum Essen auf.',
-'{haferfl} und {mandeln} (grob gehackt) in ein kleines Extra-Döschen, damit sie knackig bleiben.']],
+'{haferfl} und {mandeln} (grob gehackt) in eine kleine Extra-Box, damit sie knackig bleiben.']],
 ['r96','Eierspeis mit Speck und Vollkornbrot','fr','salzig','fleisch','österreichisch',15,3,'eier 3,speck 20,brot 70,fruehl 10,salz 0.3,pfeffer 0.2',[
 '{fruehl} in Ringe schneiden.',
 '{speck} in einer Pfanne ohne Fett auf Stufe 6 von 9 3 Min. knusprig braten.',
 '{eier} mit {salz} und {pfeffer} verquirlen, dazugeben und auf Stufe 4 unter Rühren 2 Min. weich stocken lassen. Lieber etwas zu weich, es gart beim Aufwärmen nach.',
-'Frühlingszwiebeln drüber, in Dosen füllen. {brot} extra einpacken. Aufwärmen: 1 Min. bei 600 W.']],
+'Frühlingszwiebeln drüber, in Boxen füllen. {brot} extra einpacken. Aufwärmen: 1 Min. bei 600 W.']],
 /* ===== Snacks ===== */
 ['r97','Schoko-Topfen mit Banane','sn','süß','veggie','international',5,3,'topfen 200,banane 0.5,kakao 5,honig 8,milch 30',[
 '{topfen}, {milch}, {kakao} und {honig} glatt rühren.',
@@ -216,7 +216,7 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 ['r98','Thunfisch-Bohnen-Salat','sn mi','salzig','fisch','mediterran',10,3,'thun 70,weisse 100,tomaten 80,fruehl 15,oel 6,zitrone 10,salz 0.4,pfeffer 0.2',[
 '{weisse} abspülen und abtropfen lassen. {thun} abtropfen lassen.',
 '{tomaten} würfeln, {fruehl} in Ringe schneiden.',
-'Alles mit {oel}, {zitrone}, {salz} und {pfeffer} mischen und in Dosen füllen. Kalt essen.']],
+'Alles mit {oel}, {zitrone}, {salz} und {pfeffer} mischen und in Boxen füllen. Kalt essen.']],
 ['r99','Hühner-Wrap mit Gurken-Joghurt','sn','salzig','fleisch','international',20,3,'wraps 1,haehnchen 80,joghurt 30,gurke 0.25,paprikap 0.5,oel 3,salz 0.4',[
 '{haehnchen} in dünne Streifen schneiden, mit {paprikap} und {salz} würzen.',
 '{oel} in einer Pfanne auf Stufe 8 von 9 erhitzen, Huhn 5 Min. braten, bis es durch ist. Abkühlen lassen.',
@@ -229,12 +229,12 @@ for(const id of['r40','r59']){const i=BASE.findIndex(r=>r.id===id);if(i>=0)BASE.
 '20 Min. backen, bis ein Zahnstocher sauber herauskommt. Abkühlen lassen.']],
 ['r101','Topfen-Gurken-Dip mit Karottensticks','sn','salzig','veggie','österreichisch',10,3,'topfen 150,joghurt 50,gurke 0.25,karotten 120,knobl 0.5,petersilie 2,salz 0.4,pfeffer 0.2',[
 '{gurke} grob reiben und ausdrücken.',
-'Mit {topfen}, {joghurt}, {knobl} (gepresst), {petersilie}, {salz} und {pfeffer} verrühren und in Dosen füllen.',
+'Mit {topfen}, {joghurt}, {knobl} (gepresst), {petersilie}, {salz} und {pfeffer} verrühren und in Boxen füllen.',
 '{karotten} schälen und in Sticks schneiden, extra einpacken.']],
 ['r102','Schinken-Frischkäse-Röllchen mit Paprika','sn','salzig','fleisch','international',10,3,'schinken 80,frischk 30,paprika 0.5,pfeffer 0.2',[
 '{paprika} in schmale Streifen schneiden.',
 '{schinken} mit {frischk} bestreichen und mit {pfeffer} würzen.',
-'Je einen Paprikastreifen drauflegen, einrollen und in Dosen legen.']],
+'Je einen Paprikastreifen drauflegen, einrollen und in Boxen legen.']],
 ['r103','Bulgursalat mit Feta, Tomaten und Gurke','sn mi','salzig','veggie','mediterran',20,4,'bulgur 40,tomaten 100,gurke 0.25,feta 60,oel 6,zitrone 10,petersilie 3,salz 0.4',[
 '{bulgur} mit {salz} und pro Portion 80 ml kochendem Wasser übergießen, zudecken und 15 Min. quellen lassen.',
 '{tomaten} und {gurke} in kleine Würfel schneiden.',
