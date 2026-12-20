@@ -108,7 +108,7 @@ QC,
 ['r125','Apfel-Zimt-Couscous mit Skyr','fr sn','süß','veggie','international',10,3,'couscous 50,apfel 0.5,skyr 150,zimt 0.5,honig 8,walnuss 10,milch 100',[
 '{milch} in einem kleinen Topf auf Stufe 7 von 9 aufkochen, vom Herd nehmen. {couscous} und {zimt} einrühren, zudecken, 5 Min. quellen lassen.',
 '{apfel} entkernen und klein würfeln.',
-'Couscous mit Apfel und {honig} mischen, in Gläser füllen, {skyr} obendrauf. {walnuss} extra einpacken. Kalt essen.']],
+'Couscous mit Apfel und {honig} mischen, in Boxen füllen, {skyr} obendrauf. {walnuss} extra einpacken. Kalt essen.']],
 ['r126','Apfel-Karotten-Rohkost mit Huhn','sn mi','salzig','fleisch','österreichisch',15,3,'haehnchen 100,apfel 0.5,karotten 100,joghurt 50,zitrone 10,oel 4,salz 0.5,pfeffer 0.2',[
 '{haehnchen} in Streifen schneiden, mit der Hälfte vom {salz} würzen. {oel} in einer Pfanne auf Stufe 8 von 9 erhitzen, Huhn 5 Min. braten, bis es durch ist. Abkühlen lassen.',
 '{apfel} entkernen, {karotten} schälen, beides grob reiben.',

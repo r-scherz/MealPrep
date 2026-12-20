@@ -124,7 +124,7 @@ if(coldS.length){ph('Ohne Herd','geht auch, während etwas köchelt');for(const[
 if(shN){ph('Shakes vorbereiten','trocken abfüllen, morgens nur noch mixen');
 for(const id of shIds){const s=SHR(id),n=shc[id],dry=s.i.filter(([k])=>SHDRY.includes(k)),wet=s.i.filter(([k])=>!SHDRY.includes(k));
 const days=DAYS.filter((_,d)=>shDay(d).includes(id)).join(', ');
-body+=card(esc(s.n),n+' '+(n===1?'Shake':'Shakes')+' · '+days,`<ol class="kp">${dry.length?li('sh:'+id,`${n} ${n===1?'Glas':'Gläser'} beschriften und in jedes trocken abfüllen: ${dry.map(([k,q])=>'<b>'+esc(label(k,q))+'</b>').join(', ')}. Deckel drauf, in den Küchenschrank.`):''}${li('shm:'+id,`Morgens ins Glas bzw. in den Mixer: ${wet.map(([k,q])=>'<b>'+esc(label(k,q))+'</b>').join(', ')}. Mixen, fertig.`)}</ol>`)}}
+body+=card(esc(s.n),n+' '+(n===1?'Shake':'Shakes')+' · '+days,`<ol class="kp">${dry.length?li('sh:'+id,`${n} ${n===1?'kleine Box':'kleine Boxen'} beschriften und in jede trocken abfüllen: ${dry.map(([k,q])=>'<b>'+esc(label(k,q))+'</b>').join(', ')}. Deckel drauf, in den Küchenschrank.`):''}${li('shm:'+id,`Morgens in den Mixer: ${wet.map(([k,q])=>'<b>'+esc(label(k,q))+'</b>').join(', ')}. Mixen, fertig.`)}</ol>`)}}
 /* Portionieren und Aufbewahren */
 if(sel.length){ph('Portionieren und aufbewahren');
 body+=`<p class="small" style="margin:4px 0 8px">${esc(COOL)} Boxen mit Gericht und Tag beschriften. Was in den Tiefkühler kommt: ganz auskühlen lassen (höchstens 2 Std.), dann sofort hinein.</p>`;
@@ -135,7 +135,7 @@ body+=card(esc(D.r.n),D.n+' '+(D.n===1?'Box':'Boxen'),boxLine(D.r,D.q,D.n)+(pt.l
 /* Übersicht */
 const cols=active(),grid=DAYS.map((dn,d)=>`<tr><td><b>${dn}</b></td>${cols.map(s=>{const D=sel.find(x=>x.days.some(([a,b])=>a===s&&b===d));if(!D)return'<td class="small">–</td>';const tk=d+1>D.r.h&&d>0,fs=tk&&FRESH(D.r);return`<td><span class="bdg ${fs?'fr':tk?'tk':'kue'}">${fs?'Frisch':tk?'TK':'Kühl'}</span><br><span class="small">${esc(D.r.n)}</span></td>`}).join('')}</tr>`).join('');
 const nk=sel.reduce((x,D)=>x+D.days.filter(([s,d])=>!(d+1>D.r.h&&d>0)).length,0),nt=frz.length;
-body+=`<div class="kpd"><div class="kph"><b>Aufbewahrung auf einen Blick</b><span class="small">${nk} Boxen Kühlschrank${nt?' · '+nt+' Tiefkühler':''}${shN?' · '+Object.values(shc).reduce((a,b)=>a+b,0)+' Shake-Gläser':''}</span></div><div style="overflow-x:auto"><table class="sgrid"><thead><tr><th></th>${cols.map(s=>`<th>${SL[s]}</th>`).join('')}</tr></thead><tbody>${grid}</tbody></table></div>
+body+=`<div class="kpd"><div class="kph"><b>Aufbewahrung auf einen Blick</b><span class="small">${nk} Boxen Kühlschrank${nt?' · '+nt+' Tiefkühler':''}${shN?' · '+Object.values(shc).reduce((a,b)=>a+b,0)+' Shake-Boxen':''}</span></div><div style="overflow-x:auto"><table class="sgrid"><thead><tr><th></th>${cols.map(s=>`<th>${SL[s]}</th>`).join('')}</tr></thead><tbody>${grid}</tbody></table></div>
 ${frz.length?`<p class="small" style="margin:10px 0 4px"><b>Auftau-Erinnerungen</b></p><ol class="kp">${frz.sort((a,b)=>a[2]-b[2]).map(([D,s,d])=>li('tk:'+D.r.id+s+d,`<b>${DAYS[d-1]}-Abend:</b> ${esc(D.r.n)} (für ${DAYS[d]} ${SL[s]}) vom Tiefkühler in den Kühlschrank.`)).join('')}</ol>`:''}</div>`;
 const auf={};for(const D of sel)for(const t of D.r.st)if(AUFW(t))(auf[t]=auf[t]||[]).push(D.r.n);
 if(Object.keys(auf).length)body+=`<details class="kpsum"><summary><b>Aufwärmen in der Arbeit</b></summary><ul>${Object.entries(auf).map(([t,ns])=>`<li><span class="small">${esc(ns.join(', '))}:</span> ${esc(t.replace(/^Aufwärmen[^:]*:\s*/,''))}</li>`).join('')}</ul></details>`}
