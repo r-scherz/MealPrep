@@ -47,11 +47,13 @@ const label=(id,q)=>{const a=Z()[id],x=X(id);if(!a)return id;if(x.sp)return'Gew�
 const fits=(r,s)=>r.s.includes(s)&&(!S.taste[s]||r.t===S.taste[s])&&(!S.pf[s]||r.p===S.pf[s])&&(!S.f.k||r.k===S.f.k)&&(!S.f.z||r.z<=S.f.z);
 /* wie viel vom Rezept (für 5 Portionen) aus dem Vorrat kommt */
 const cover=(r,s,left)=>{let have=0,tot=0;const f=fac(r,s);for(const[id,b]of r.i){if(Z()[id]&&Z()[id][8]==='Öl, Saucen & Gewürze')continue;const nd=qp(id,b,f)*5,k=Z()[id][1]==='Stk'?nd*60:nd;tot+=k;have+=Math.min(left[id]||0,nd)/nd*k}return tot?have/tot:0};
-const pick=(s,ex,left)=>{const c=all().filter(r=>fits(r,s));if(!c.length)return null;const fr=c.filter(r=>!ex.has(r.id));const pool=fr.length?fr:c;
+/* Einmal kochen: Gerichte, die man nicht einfrieren kann, nur dort einplanen, wo sie bis zum letzten Tag halten */
+const keepOK=(r,g)=>!g||!FRESH(r)||r.h>=Math.max(...g)+1;
+const pick=(s,ex,left,g)=>{const c=all().filter(r=>fits(r,s)&&keepOK(r,g));if(!c.length)return null;const fr=c.filter(r=>!ex.has(r.id));const pool=fr.length?fr:c;
 const w=pool.map(r=>{const un=useNeed?r.i.filter(([z])=>useNeed.has(z)).length:0,uh=r.i.filter(([z])=>S.use.includes(z)).length;return(S.fav.includes(r.id)?1.6:1)*(S.useHome?1+5*cover(r,s,left)**1.5:1)*(un?1+60*un:uh?(useNeed?2:10):1)});let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<pool.length;i++){t-=w[i];if(t<=0)return pool[i].id}return pool[pool.length-1].id};
 const useLeft=(left,id,s,n)=>{const r=R(id);if(!r)return;const f=fac(r,s);for(const[z,b]of r.i)if(left[z])left[z]=Math.max(0,left[z]-qp(z,b,f)*n)};
 const rollSlot=(s,only,left)=>{left=left||Object.assign({},S.home);const used=new Set();for(const t of Object.keys(SL))for(const id of S.plan[t])if(id&&t!==s)used.add(id);
-for(const g of groups()){if(S.locks[s+g[0]]||(only!=null&&!g.includes(only))){const id=S.plan[s][g[0]];if(id){used.add(id);useLeft(left,id,s,g.length)}continue}const id=pick(s,used,left);for(const d of g)S.plan[s][d]=id;if(id){used.add(id);useLeft(left,id,s,g.length);if(useNeed)for(const[z]of R(id).i)useNeed.delete(z)}}};
+for(const g of groups()){if(S.locks[s+g[0]]||(only!=null&&!g.includes(only))){const id=S.plan[s][g[0]];if(id){used.add(id);useLeft(left,id,s,g.length)}continue}const id=pick(s,used,left,g);for(const d of g)S.plan[s][d]=id;if(id){used.add(id);useLeft(left,id,s,g.length);if(useNeed)for(const[z]of R(id).i)useNeed.delete(z)}}};
 const rollAll=()=>{useNeed=new Set(S.use);try{rollAll0()}finally{useNeed=null}};
 const rollAll0=()=>{const left=Object.assign({},S.home);if(S.shake)for(const[z,b]of shWeek())if(left[z])left[z]=Math.max(0,left[z]-b);for(const s of['mi','ab','fr','sn'].filter(x=>S.slots[x]))rollSlot(s,null,left)};
 const setGroup=(s,d,id)=>{for(const x of gOf(d))S.plan[s][x]=id};
@@ -192,7 +194,7 @@ let M=null,lastAdd='reis',hmsg='',hq='';
 const unitOf=id=>{const a=Z()[id];return a?(a[1]==='Stk'?'Stk':a[1]):''};
 function stepH(r,t){const m={};for(const[id,b]of r.i)m[id]=qp(id,b,M.f)*M.n;return fill(t,m)}
 function sheet(){const r=R(M.id);if(!r){closeOv();return}const f=M.f,nu=nut(r.i,f),ctx=M.s!=null&&M.d!=null,z=Z();
-const alt=ctx?all().filter(x=>x.s.includes(M.s)).sort((a,b)=>a.n.localeCompare(b.n,'de')):[];
+const alt=ctx?all().filter(x=>x.s.includes(M.s)&&(x.id===r.id||keepOK(x,gOf(M.d)))).sort((a,b)=>a.n.localeCompare(b.n,'de')):[];
 $('sheet').innerHTML=`<div class="hd"><h2>${esc(r.n)}</h2><div class="row"><button class="star${S.fav.includes(r.id)?' on':''}" data-a="fav" data-id="${esc(r.id)}" aria-label="Favorit">★</button><button class="btn" data-a="close">Schließen</button></div></div>
 <p class="small" style="margin:6px 0 0">${esc(tags(r))} · hält ca. ${r.h} Tage im Kühlschrank${ctx?' · '+SL[M.s]+' '+gOf(M.d).map(d=>DAYS[d]).join(', '):''}</p>
 <div class="row" style="margin-top:14px;gap:16px"><span>Portionsgröße <span class="step"><button data-a="mf" data-v="-0.25" aria-label="kleiner">−</button><b>×${nf(f,2)}</b><button data-a="mf" data-v="0.25" aria-label="größer">+</button></span></span><span>Portionen <span class="step"><button data-a="mn" data-v="-1" aria-label="weniger">−</button><b>${M.n}</b><button data-a="mn" data-v="1" aria-label="mehr">+</button></span></span></div>
@@ -201,12 +203,13 @@ $('sheet').innerHTML=`<div class="hd"><h2>${esc(r.n)}</h2><div class="row"><butt
 <h3>Zubereitung</h3><ol class="steps">${r.st.map(s=>`<li>${stepH(r,s)}</li>`).join('')}</ol>
 ${(()=>{const q={};for(const[id,b]of r.i)q[id]=qp(id,b,f)*M.n;return boxHtml(r,q,M.n)})()}
 ${ctx?`<div class="row" style="margin:16px 0"><button class="btn pri" data-a="mroll">Neu würfeln</button><button class="btn" data-a="mlock">${S.locks[lk(M.s,M.d)]?'Entsperren':'Sperren'}</button><label class="grp" style="flex:1 1 220px"><span class="lab">Oder gezielt tauschen</span>${sel('mswap',alt.map(x=>[x.id,x.n]),r.id)}</label></div>`:''}
-<div class="row">${r.s.map(s=>`<button class="btn" data-a="plan" data-s="${s}">Für ${SL[s]} Mo–Fr einplanen</button>`).join('')}<button class="btn" data-a="ckone">Gekocht: ${M.n} ${M.n===1?'Portion':'Portionen'} vom Vorrat abziehen</button>${r.own?'<button class="btn" data-a="odelr">Eigenes Rezept löschen</button>':''}</div>`}
+${keepOK(r,[0,1,2,3,4])?'':`<p class="small">Hält nur ${r.h} Tage und lässt sich nicht einfrieren. Beim Würfeln kommt es darum nur an Tage, bis zu denen es hält, damit du nur einmal kochen musst.</p>`}<div class="row">${keepOK(r,[0,1,2,3,4])?r.s.map(s=>`<button class="btn" data-a="plan" data-s="${s}">Für ${SL[s]} Mo–Fr einplanen</button>`).join(''):''}<button class="btn" data-a="ckone">Gekocht: ${M.n} ${M.n===1?'Portion':'Portionen'} vom Vorrat abziehen</button>${r.own?'<button class="btn" data-a="odelr">Eigenes Rezept löschen</button>':''}</div>`}
 function openR(id,s,d){const r=R(id);if(!r)return;const sl=s!=null?s:(r.s.find(x=>S.slots[x])||r.s[0]);M={id,s,d,f:fac(r,sl),n:d!=null?gOf(d).length:5};sheet();$('ov').hidden=false}
 function closeOv(){$('ov').hidden=true;M=null}
-function emptyPick(s,d){const c=all().filter(r=>r.s.includes(s));if(c.length){setGroup(s,d,c[0].id);soft();openR(c[0].id,s,d)}}
+function fixFresh(){const used=new Set(Object.values(S.plan).flat().filter(Boolean));for(const s of active())for(const g of groups()){const r=R(S.plan[s][g[0]]);if(!r||keepOK(r,g)||S.locks[s+g[0]])continue;const id=pick(s,used,Object.assign({},S.home),g);for(const d of g)S.plan[s][d]=id;if(id)used.add(id)}}
+function emptyPick(s,d){const c=all().filter(r=>r.s.includes(s)&&keepOK(r,gOf(d)));if(c.length){setGroup(s,d,c[0].id);soft();openR(c[0].id,s,d)}}
 let armed=false;
-function render(pop){tabs();kpis();wctl();week(pop);shakev();kochplan();rctl();rlist();shopv();statv();homev();needv();save()}
+function render(pop){fixFresh();tabs();kpis();wctl();week(pop);shakev();kochplan();rctl();rlist();shopv();statv();homev();needv();save()}
 function soft(){kpis();week();shakev();kochplan();rlist();shopv();statv();needv();save()}
 document.addEventListener('click',e=>{if(e.target.closest('input,select,textarea'))return;const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v,g=t.dataset.g;
 switch(a){
@@ -283,4 +286,4 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.c==='bw'){co
 $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeOv()});
 document.addEventListener('toggle',e=>{const t=e.target;if(t.dataset&&t.dataset.t==='use'){S.useOpen=t.open;save()}},true);
 /* Weitere Teile nachladen (in der Web-App; im Artefakt sind sie schon eingebettet) */
-if(document.currentScript&&document.currentScript.src)for(const f of['rezepte3.js','shakes.js','kochplan.js','tracker.js']){const s=document.createElement('script');s.src=f+'?v=9';s.async=false;document.head.appendChild(s)}
+if(document.currentScript&&document.currentScript.src)for(const f of['rezepte3.js','shakes.js','kochplan.js','tracker.js']){const s=document.createElement('script');s.src=f+'?v=10';s.async=false;document.head.appendChild(s)}
