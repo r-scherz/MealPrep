@@ -2,7 +2,7 @@
 Object.assign(Z0,{
 mango:['Mango (TK)','g',60,0.8,14,0.4,750,2.79,'Tiefkühl',{lb:'TK-Mango'}],
 bohnen:['Kaffeebohnen','g',10,0,0,0,1000,14.99,'Sonstiges',{}]});
-const MIX='Alles 30–45 Sek. auf höchster Stufe mixen. Zu dick? Einen Schuss Milch oder Wasser dazu.';
+const MIX='Alles 30–45 Sek. auf höchster Stufe mixen und in den Shaker füllen. Zu dick? Einen Schuss Milch oder Wasser dazu.';
 const SHAKES=[
 {id:'beeren',n:'Beeren-Hafer',t:'fruchtig',i:SHK.beeren,st:['{milch} und {skyr} in den Mixer.','{haferfl}, {chia} und {beeren} (gefroren) dazu.',MIX]},
 {id:'banane',n:'Bananen-Hafer',t:'fruchtig',i:SHK.banane,st:['{milch} und {skyr} in den Mixer.','{banane} in Stücken, {haferfl} und {chia} dazu.',MIX]},
@@ -36,7 +36,7 @@ $('sheet').innerHTML=`<div class="hd"><h2>${esc(s.n)}</h2><button class="btn" da
 <div class="big"><div><b>${nf(nu.kcal)}</b><span>kcal pro Shake</span></div><div><b>${nf(nu.p)} g</b><span>Eiweiß</span></div><div><b>${nf(nu.kh)} g</b><span>Kohlenhydrate</span></div><div><b>${nf(nu.f)} g</b><span>Fett</span></div></div>
 <h3>Zutaten für 1 Shake</h3><table><tbody>${s.i.map(([k,q])=>`<tr><td>${esc(z[k][0])}${(S.home[k]||0)>0?' <span class="ok">· zu Hause</span>':''}</td><td class="r">${amtOnly(k,q)}</td></tr>`).join('')}</tbody></table>
 <h3>Zubereitung</h3><ol class="steps">${s.st.map(t=>`<li>${fill(t,m)}</li>`).join('')}</ol>
-${dry.length?`<p class="small">Zeit sparen: Am Kochtag ${esc(dry.map(([k])=>short(k)).join(', '))} für alle Tage trocken in kleine Boxen abfüllen. Morgens nur noch den Rest dazu und mixen.</p>`:''}
+${dry.length?`<p class="small">Zeit sparen: Am Kochtag ${esc(dry.map(([k])=>short(k)).join(', '))} für alle Tage trocken in Becher abfüllen. Am Vorabend nur noch den Rest dazu, mixen, in den Shaker füllen und kühl stellen.</p>`:''}
 ${ctx?`<p class="small" style="margin:12px 0 0">${DAYS[SHC.d]}, ${SHC.k?'2.':'1.'} Shake</p><div class="row" style="margin:6px 0 12px"><button class="btn pri" data-a="shre">Neu würfeln</button><button class="btn" data-a="shlock">${shS().lock[SHC.d+'-'+SHC.k]?'Entsperren':'Sperren'}</button><label class="grp" style="flex:1 1 220px"><span class="lab">Oder gezielt tauschen</span>${sel('shsw',SHAKES.map(x=>[x.id,x.n]),s.id)}</label></div>`:`<p class="small" style="margin:12px 0 4px">Einplanen für:</p><div class="chips" style="margin-bottom:10px">${DAYS.map((dn,i)=>`<button class="chip" data-a="shday" data-d="${i}" aria-pressed="${S.shake&&shDay(i).includes(s.id)}">${dn}</button>`).join('')}</div>`}
 <div class="row"><button class="btn${ctx?'':' pri'}" data-a="shall" data-id="${s.id}">An allen Tagen nehmen</button></div>`;$('ov').hidden=false}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||e.target.closest('select,input'))return;const a=t.dataset.a,sh=shS();
